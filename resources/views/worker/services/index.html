@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Manage services | Kaarigar{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4"><div><p class="text-primary fw-bold mb-1">WORKER ACCOUNT</p><h1 class="h2 fw-bold">Your services</h1></div><a class="btn btn-primary" href="{% url 'create_service' %}">Add service</a></div>
+    <div class="card market-card p-3">
+        {% for service in services %}<div class="border-bottom py-3 d-flex flex-column flex-md-row justify-content-between gap-3"><div><strong>{{ service.title }}</strong><div class="small text-secondary">{{ service.category.name }} · ₹{{ service.price }} · {% if service.status %}Published{% else %}Hidden{% endif %}</div><p class="mb-0 mt-1">{{ service.description|truncatewords:20 }}</p></div><div class="d-flex align-items-center gap-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'edit_service' service.pk %}">Edit</a><form method="post" action="{% url 'delete_service' service.pk %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Delete</button></form></div></div>
+        {% empty %}<p class="text-secondary mb-0">You have not published any services yet.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

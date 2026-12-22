@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard | Kaarigar{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4"><div><p class="text-primary fw-bold mb-1">ADMINISTRATION</p><h1 class="h2 fw-bold">Marketplace dashboard</h1></div><a class="btn btn-outline-primary" href="/admin/">Open Django admin</a></div>
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-lg-3"><div class="card market-card p-3">Customers & admins<strong class="h3">{{ users_count }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="card market-card p-3">Workers<strong class="h3">{{ workers_count }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="card market-card p-3">Categories<strong class="h3">{{ categories_count }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="card market-card p-3">Services / bookings<strong class="h3">{{ services_count }} / {{ bookings_count }}</strong></div></div>
+    </div>
+    <h2 class="h4 fw-bold">Workers awaiting verification</h2><div class="card market-card p-3 mb-5">{% for profile in pending_workers %}<div class="border-bottom py-3 d-flex justify-content-between"><div><strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong><div class="small text-secondary">{{ profile.city }}, {{ profile.state }}</div></div><a href="/admin/app/workerprofile/{{ profile.pk }}/change/">Review</a></div>{% empty %}<p class="text-secondary mb-0">No workers are waiting for verification.</p>{% endfor %}</div>
+    <h2 class="h4 fw-bold">Recent bookings</h2><div class="card market-card p-3">{% for booking in recent_bookings %}<div class="border-bottom py-2"><strong>{{ booking.booking_number }}</strong> · {{ booking.service.title }} · {{ booking.get_status_display }} <span class="text-secondary">({{ booking.customer }} → {{ booking.worker }})</span></div>{% empty %}<p class="text-secondary mb-0">No bookings yet.</p>{% endfor %}</div>
+</section>
+{% endblock %}

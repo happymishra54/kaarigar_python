@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ worker.user.get_full_name|default:worker.user.username }} | Kaarigar{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="card market-card p-4 p-lg-5 mb-4"><div class="d-flex flex-column flex-md-row gap-4 align-items-center">
+        {% if worker.profile_image %}<img class="rounded-circle" src="{{ worker.profile_image.url }}" width="130" height="130" alt="">{% else %}<img class="rounded-circle" src="{% static 'images/workers/default-worker.jpg' %}" width="130" height="130" alt="">{% endif %}
+        <div><span class="badge text-bg-success">Verified worker</span><h1 class="h2 fw-bold mt-2">{{ worker.user.get_full_name|default:worker.user.username }}</h1><p class="text-secondary">{{ worker.city }}{% if worker.state %}, {{ worker.state }}{% endif %} · {{ worker.experience|default:"Experienced professional" }}</p><p>{{ worker.bio|default:"A trusted Kaarigar home-service professional." }}</p></div>
+    </div></div>
+    <h2 class="h3 fw-bold mb-3">Services offered</h2><div class="row g-3">
+        {% for service in worker.user.services.all %}
+        {% if service.status %}<div class="col-md-6 col-lg-4"><div class="card market-card p-3 h-100"><span class="text-primary small">{{ service.category.name }}</span><h3 class="h5">{{ service.title }}</h3><p class="text-secondary">{{ service.description|truncatewords:16 }}</p><div class="mt-auto d-flex justify-content-between"><strong>₹{{ service.price }}</strong><a href="{% url 'service_detail' service.slug %}">Details</a></div></div></div>{% endif %}
+        {% empty %}<div class="col-12"><p class="text-secondary">No services listed yet.</p></div>{% endfor %}
+    </div>
+    <h2 class="h3 fw-bold mt-5 mb-3">Customer reviews</h2><div class="row g-3">
+        {% for review in worker.user.reviews_received.all %}<div class="col-md-6"><div class="card market-card p-3"><strong>{{ review.rating }}/5 · {{ review.customer.get_full_name|default:review.customer.username }}</strong><p class="mb-0 mt-2">{{ review.comment|default:"" }}</p></div></div>{% empty %}<p class="text-secondary">This worker has no reviews yet.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

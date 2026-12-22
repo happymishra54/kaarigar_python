@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Customer dashboard | Kaarigar{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><p class="text-primary fw-bold mb-1">CUSTOMER ACCOUNT</p><h1 class="h2 fw-bold mb-0">Your dashboard</h1></div><a class="btn btn-primary" href="{% url 'home' %}#services">Find a service</a></div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card market-card p-3"><span>Total bookings</span><strong class="h3">{{ bookings_count }}</strong></div></div>
+        <div class="col-md-4"><div class="card market-card p-3"><span>Pending</span><strong class="h3">{{ pending_count }}</strong></div></div>
+        <div class="col-md-4"><div class="card market-card p-3"><span>Completed</span><strong class="h3">{{ completed_count }}</strong></div></div>
+    </div>
+    <h2 class="h4 fw-bold mb-3">Recent bookings</h2><div class="card market-card p-3 mb-5">
+        {% for booking in bookings %}
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 border-bottom py-3">
+            <div><strong>{{ booking.service.title }}</strong><div class="small text-secondary">{{ booking.booking_number }} · {{ booking.booking_date }} at {{ booking.booking_time }}</div><div class="small">{{ booking.worker.get_full_name|default:booking.worker.username }} · ₹{{ booking.amount }}</div></div>
+            <div class="d-flex align-items-center gap-2"><span class="badge text-bg-secondary">{{ booking.get_status_display }}</span>{% if booking.status == "pending" %}<form method="post" action="{% url 'cancel_booking' booking.pk %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button></form>{% elif booking.status == "completed" and not booking.review %}<a class="btn btn-outline-primary btn-sm" href="{% url 'create_review' booking.pk %}">Review worker</a>{% endif %}</div>
+        </div>
+        {% empty %}<p class="text-secondary mb-0">You have not booked a service yet.</p>{% endfor %}
+    </div>
+    <h2 class="h4 fw-bold mb-3">Saved workers</h2><div class="row g-3">
+        {% for favorite in favorites %}<div class="col-md-6 col-lg-4"><div class="card market-card p-3"><strong>{{ favorite.worker.get_full_name|default:favorite.worker.username }}</strong><p class="text-secondary mb-2">{{ favorite.worker.worker_profile.city }}</p><a href="{% url 'worker_detail' favorite.worker.worker_profile.pk %}">View profile</a></div></div>
+        {% empty %}<p class="text-secondary">Save a verified worker to find them here.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

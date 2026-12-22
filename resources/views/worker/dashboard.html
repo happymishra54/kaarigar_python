@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Worker dashboard | Kaarigar{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="mb-4 d-flex flex-wrap justify-content-between align-items-center"><div><p class="text-primary fw-bold mb-1">WORKER ACCOUNT</p><h1 class="h2 fw-bold">Worker dashboard</h1></div><div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'edit_worker_profile' %}">Edit profile</a><a class="btn btn-primary" href="{% url 'manage_services' %}">Manage services</a></div>
+        {% if profile and not profile.is_verified %}<div class="alert alert-warning">Your profile is awaiting verification. It will appear in public search after an administrator approves it.</div>{% endif %}
+    </div>
+    <div class="row g-3 mb-4"><div class="col-md-4"><div class="card market-card p-3">Services<strong class="h3">{{ services_count }}</strong></div></div><div class="col-md-4"><div class="card market-card p-3">Pending bookings<strong class="h3">{{ pending_count }}</strong></div></div><div class="col-md-4"><div class="card market-card p-3">Completed<strong class="h3">{{ completed_count }}</strong></div></div></div>
+    <h2 class="h4 fw-bold mb-3">Recent booking requests</h2><div class="card market-card p-3">
+        {% for booking in bookings %}<div class="border-bottom py-3 d-flex flex-column flex-md-row justify-content-between gap-3"><div><strong>{{ booking.service.title }}</strong><div class="small text-secondary">{{ booking.booking_number }} · {{ booking.customer.get_full_name|default:booking.customer.username }}</div><div>{{ booking.booking_date }} at {{ booking.booking_time }} · ₹{{ booking.amount }}</div><span class="badge text-bg-secondary mt-1">{{ booking.get_status_display }}</span></div>
+            <div class="d-flex align-items-center gap-2">
+                {% if booking.status == "pending" %}<form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="accepted"><button class="btn btn-success btn-sm">Accept</button></form><form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button class="btn btn-outline-danger btn-sm">Decline</button></form>
+                {% elif booking.status == "accepted" %}<form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="in_progress"><button class="btn btn-primary btn-sm">Start job</button></form>
+                {% elif booking.status == "in_progress" %}<form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button class="btn btn-success btn-sm">Complete</button></form>{% endif %}
+            </div>
+        </div>{% empty %}<p class="text-secondary mb-0">No booking requests yet.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

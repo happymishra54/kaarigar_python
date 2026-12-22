@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Review worker | Kaarigar{% endblock %}
+{% block content %}
+<section class="container py-5"><div class="row justify-content-center"><div class="col-lg-7">
+    <div class="card market-card p-4 p-md-5"><h1 class="h2 fw-bold">Review your service</h1><p class="text-secondary">{{ booking.service.title }} · {{ booking.worker.get_full_name|default:booking.worker.username }}</p>
+        <form method="post">{% csrf_token %}
+            <div class="mb-3"><label class="form-label" for="rating">Rating</label><select class="form-select" name="rating" id="rating" required><option value="">Choose a rating</option>{% for value in "12345" %}<option value="{{ value }}">{{ value }} / 5</option>{% endfor %}</select></div>
+            <div class="mb-3"><label class="form-label" for="comment">Comment</label><textarea class="form-control" name="comment" id="comment" rows="4" maxlength="2000"></textarea></div>
+            <button class="btn btn-primary" type="submit">Submit review</button>
+        </form>
+    </div>
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero py-5 py-lg-6">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill text-bg-warning mb-3">YOUR LOCAL HOME-SERVICE PLATFORM</span>
+                <h1 class="display-4 fw-bold">Find the right <span class="text-warning">kaarigar</span> for every job.</h1>
+                <p class="lead text-white-50 mt-3">Book skilled, verified professionals for repairs, maintenance, and everyday home services.</p>
+                <form class="row g-2 bg-white p-2 rounded-3 mt-4" method="get" action="{% url 'home' %}">
+                    <div class="col-md-5"><label class="visually-hidden" for="search">Service or worker</label><input id="search" class="form-control form-control-lg border-0" name="search" value="{{ search }}" placeholder="What service do you need?"></div>
+                    <div class="col-md-3"><label class="visually-hidden" for="city">City</label><input id="city" class="form-control form-control-lg border-0" name="city" value="{{ city }}" placeholder="City"></div>
+                    <div class="col-md-2"><label class="visually-hidden" for="state">State</label><input id="state" class="form-control form-control-lg border-0" name="state" value="{{ state }}" placeholder="State"></div>
+                    <div class="col-md-2"><button class="btn btn-warning btn-lg w-100 fw-semibold" type="submit">Search</button></div>
+                </form>
+            </div>
+            <div class="col-lg-5 text-center"><img class="img-fluid rounded-4 shadow" src="{% static 'images/hero/worker.png' %}" alt="Home service professional"></div>
+        </div>
+    </div>
+</section>
+<section id="categories" class="container section-space">
+    <div class="d-flex justify-content-between align-items-end mb-4"><div><p class="text-primary fw-bold mb-1">WHAT DO YOU NEED?</p><h2 class="fw-bold mb-0">Popular categories</h2></div></div>
+    <div class="row g-3">
+        {% for category in categories %}
+        <div class="col-6 col-md-4 col-lg-2">
+            <a class="card market-card h-100 text-decoration-none text-dark text-center p-3" href="{% url 'home' %}?search={{ category.name|urlencode }}#workers">
+                {% if category.icon %}<img class="mx-auto mb-2" src="{% static category.icon %}" alt="" width="58" height="58">{% else %}<img class="mx-auto mb-2" src="{% static 'images/categories/default.png' %}" alt="" width="58" height="58">{% endif %}
+                <strong>{{ category.name }}</strong>
+            </a>
+        </div>
+        {% empty %}<div class="col-12"><p class="text-secondary">Categories are being set up. Please check back soon.</p></div>{% endfor %}
+    </div>
+</section>
+<section id="services" class="bg-white section-space">
+    <div class="container">
+        <p class="text-primary fw-bold mb-1">GET STARTED</p><h2 class="fw-bold mb-4">Featured services</h2>
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-md-6 col-lg-4">
+                <article class="card market-card h-100">
+                    {% if service.image %}<img class="card-img-top" src="{{ service.image.url }}" alt="{{ service.title }}" height="180">{% else %}<img class="card-img-top" src="{% static 'images/services/default.jpg' %}" alt="" height="180">{% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <span class="small text-primary">{{ service.category.name }}</span><h3 class="h5 mt-1">{{ service.title }}</h3>
+                        <p class="text-secondary">{{ service.description|truncatewords:18 }}</p>
+                        <div class="mt-auto d-flex justify-content-between align-items-center"><strong>₹{{ service.price }}</strong><a class="btn btn-outline-primary btn-sm" href="{% url 'service_detail' service.slug %}">View service</a></div>
+                    </div>
+                </article>
+            </div>
+            {% empty %}<div class="col-12"><p class="text-secondary">Services will appear here when workers publish their offerings.</p></div>{% endfor %}
+        </div>
+    </div>
+</section>
+<section id="workers" class="container section-space">
+    <div class="d-flex justify-content-between align-items-end mb-4"><div><p class="text-primary fw-bold mb-1">{% if search or city or state %}SEARCH RESULTS{% else %}TRUSTED PROFESSIONALS{% endif %}</p><h2 class="fw-bold mb-0">{% if search or city or state %}Matching workers{% else %}Verified workers near you{% endif %}</h2></div></div>
+    <div class="row g-4">
+        {% for profile in workers %}
+        <div class="col-md-6 col-lg-4">
+            <article class="card market-card h-100 p-3">
+                <div class="d-flex gap-3 align-items-center">
+                    {% if profile.profile_image %}<img class="rounded-circle" src="{{ profile.profile_image.url }}" width="68" height="68" alt="">{% else %}<img class="rounded-circle" src="{% static 'images/workers/default-worker.jpg' %}" width="68" height="68" alt="">{% endif %}
+                    <div><h3 class="h5 mb-1">{{ profile.user.get_full_name|default:profile.user.username }}</h3><span class="badge text-bg-success">Verified</span></div>
+                </div>
+                <p class="text-secondary mt-3 mb-2">{{ profile.bio|default:"Skilled local home-service professional."|truncatewords:20 }}</p>
+                <div class="small text-secondary">{{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %} · Rating {{ profile.average_rating|default:"New" }}</div>
+                <div class="mt-auto pt-3 d-flex gap-2">
+                    <a class="btn btn-primary btn-sm" href="{% url 'worker_detail' profile.pk %}">View profile</a>
+                    {% if user.is_authenticated and user.role == "customer" %}
+                    <form method="post" action="{% url 'toggle_favorite' profile.user_id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline-secondary btn-sm" type="submit">{% if profile.user_id in favorite_ids %}Saved{% else %}Save{% endif %}</button></form>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+        {% empty %}<div class="col-12"><div class="alert alert-light border">No verified workers matched your search. Try another service or city.</div></div>{% endfor %}
+    </div>
+</section>
+<section class="bg-primary text-white py-4">
+    <div class="container row mx-auto text-center g-3">
+        <div class="col-6 col-lg-3"><strong class="h3">{{ verified_workers }}</strong><div>Verified workers</div></div>
+        <div class="col-6 col-lg-3"><strong class="h3">{{ total_bookings }}</strong><div>Bookings</div></div>
+        <div class="col-6 col-lg-3"><strong class="h3">{{ total_cities }}</strong><div>Cities served</div></div>
+        <div class="col-6 col-lg-3"><strong class="h3">{{ average_rating|floatformat:1 }}</strong><div>Average rating</div></div>
+    </div>
+</section>
+{% endblock %}
