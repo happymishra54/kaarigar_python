@@ -1,15 +1,224 @@
 {% extends "base.html" %}
 {% block title %}Admin dashboard | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dash-stat-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1rem;
+        padding: 1.35rem 1.4rem;
+        box-shadow: var(--k-shadow-sm);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .dash-stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .admin-row {
+        padding: 1.1rem 1.25rem;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background-color 0.15s ease;
+    }
+
+    .admin-row:last-child {
+        border-bottom: 0;
+    }
+
+    .admin-row:hover {
+        background-color: #f8fafc;
+    }
+
+    .worker-initial {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--k-navy), var(--k-blue));
+        color: #fff;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .status-pill {
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 0.32rem 0.75rem;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.14);
+        color: #b45309;
+    }
+
+    .status-accepted,
+    .status-in_progress {
+        background: rgba(59, 130, 246, 0.12);
+        color: #1d4ed8;
+    }
+
+    .status-completed {
+        background: rgba(16, 185, 129, 0.14);
+        color: #047857;
+    }
+
+    .status-cancelled,
+    .status-rejected {
+        background: rgba(239, 68, 68, 0.12);
+        color: #b91c1c;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <section class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4"><div><p class="text-primary fw-bold mb-1">ADMINISTRATION</p><h1 class="h2 fw-bold">Marketplace dashboard</h1></div><a class="btn btn-outline-primary" href="/admin/">Open Django admin</a></div>
-    <div class="row g-3 mb-5">
-        <div class="col-6 col-lg-3"><div class="card market-card p-3">Customers & admins<strong class="h3">{{ users_count }}</strong></div></div>
-        <div class="col-6 col-lg-3"><div class="card market-card p-3">Workers<strong class="h3">{{ workers_count }}</strong></div></div>
-        <div class="col-6 col-lg-3"><div class="card market-card p-3">Categories<strong class="h3">{{ categories_count }}</strong></div></div>
-        <div class="col-6 col-lg-3"><div class="card market-card p-3">Services / bookings<strong class="h3">{{ services_count }} / {{ bookings_count }}</strong></div></div>
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="small fw-bold text-uppercase mb-1" style="color: var(--k-blue); letter-spacing: 0.08em;">
+                Administration
+            </p>
+            <h1 class="h2 fw-bold mb-0" style="color: var(--k-navy);">Marketplace dashboard</h1>
+        </div>
+        <a class="btn btn-outline-secondary rounded-3 fw-semibold d-inline-flex align-items-center gap-2" href="/admin/">
+            <i class="bi bi-sliders"></i> Open Django admin
+        </a>
     </div>
-    <h2 class="h4 fw-bold">Workers awaiting verification</h2><div class="card market-card p-3 mb-5">{% for profile in pending_workers %}<div class="border-bottom py-3 d-flex justify-content-between"><div><strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong><div class="small text-secondary">{{ profile.city }}, {{ profile.state }}</div></div><a href="/admin/app/workerprofile/{{ profile.pk }}/change/">Review</a></div>{% empty %}<p class="text-secondary mb-0">No workers are waiting for verification.</p>{% endfor %}</div>
-    <h2 class="h4 fw-bold">Recent bookings</h2><div class="card market-card p-3">{% for booking in recent_bookings %}<div class="border-bottom py-2"><strong>{{ booking.booking_number }}</strong> · {{ booking.service.title }} · {{ booking.get_status_display }} <span class="text-secondary">({{ booking.customer }} → {{ booking.worker }})</span></div>{% empty %}<p class="text-secondary mb-0">No bookings yet.</p>{% endfor %}</div>
+
+    <!-- Stats Grid -->
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-lg-3">
+            <div class="dash-stat-card">
+                <div>
+                    <span class="small fw-semibold text-secondary d-block mb-1">Customers & admins</span>
+                    <strong class="h2 fw-bold mb-0" style="color: var(--k-navy);">{{ users_count }}</strong>
+                </div>
+                <span class="dash-stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--k-blue);">
+                    <i class="bi bi-people-fill"></i>
+                </span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="dash-stat-card">
+                <div>
+                    <span class="small fw-semibold text-secondary d-block mb-1">Workers</span>
+                    <strong class="h2 fw-bold mb-0" style="color: #047857;">{{ workers_count }}</strong>
+                </div>
+                <span class="dash-stat-icon" style="background: rgba(16, 185, 129, 0.14); color: #059669;">
+                    <i class="bi bi-person-badge-fill"></i>
+                </span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="dash-stat-card">
+                <div>
+                    <span class="small fw-semibold text-secondary d-block mb-1">Categories</span>
+                    <strong class="h2 fw-bold mb-0" style="color: #b45309;">{{ categories_count }}</strong>
+                </div>
+                <span class="dash-stat-icon" style="background: rgba(245, 158, 11, 0.14); color: #d97706;">
+                    <i class="bi bi-grid-fill"></i>
+                </span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="dash-stat-card">
+                <div>
+                    <span class="small fw-semibold text-secondary d-block mb-1">Services / bookings</span>
+                    <strong class="h3 fw-bold mb-0" style="color: var(--k-navy);">{{ services_count }} / {{ bookings_count }}</strong>
+                </div>
+                <span class="dash-stat-icon" style="background: rgba(15, 36, 71, 0.08); color: var(--k-navy);">
+                    <i class="bi bi-briefcase-fill"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workers Awaiting Verification -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0" style="color: var(--k-navy);">Workers awaiting verification</h2>
+    </div>
+
+    <div class="market-card overflow-hidden mb-5">
+        {% for profile in pending_workers %}
+        <div class="admin-row d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="worker-initial">
+                    {{ profile.user.get_full_name|default:profile.user.username|slice:":1"|upper }}
+                </div>
+                <div>
+                    <strong class="d-block" style="color: var(--k-navy);">
+                        {{ profile.user.get_full_name|default:profile.user.username }}
+                    </strong>
+                    <div class="small text-secondary">
+                        <i class="bi bi-geo-alt me-1"></i>{{ profile.city|default:"City not set" }}{% if profile.state %}, {{ profile.state }}{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="status-pill status-pending">
+                    <i class="bi bi-clock-fill"></i> Pending review
+                </span>
+                <a class="btn btn-k-primary btn-sm rounded-3 px-3" href="/admin/app/workerprofile/{{ profile.pk }}/change/">
+                    Review <i class="bi bi-arrow-right-short"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-4 text-center">
+            <i class="bi bi-check-circle fs-3 text-success d-block mb-2"></i>
+            <p class="small text-secondary mb-0">All caught up! No workers are waiting for verification.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0" style="color: var(--k-navy);">Recent bookings</h2>
+    </div>
+
+    <div class="market-card overflow-hidden">
+        {% for booking in recent_bookings %}
+        <div class="admin-row d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="badge bg-light text-dark border fw-semibold">#{{ booking.booking_number }}</span>
+                    <strong style="color: var(--k-navy);">{{ booking.service.title }}</strong>
+                </div>
+                <div class="small text-secondary">
+                    <i class="bi bi-person me-1"></i>{{ booking.customer }}
+                    <i class="bi bi-arrow-right mx-1 text-primary"></i>
+                    <i class="bi bi-tools me-1"></i>{{ booking.worker }}
+                </div>
+            </div>
+            <div>
+                <span class="status-pill status-{{ booking.status|lower }}">
+                    {{ booking.get_status_display }}
+                </span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-4 text-center">
+            <i class="bi bi-calendar-x fs-3 text-secondary d-block mb-2"></i>
+            <p class="small text-secondary mb-0">No bookings yet.</p>
+        </div>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}

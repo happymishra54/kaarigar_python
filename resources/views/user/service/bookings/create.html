@@ -1,12 +1,173 @@
 {% extends "base.html" %}
 {% block title %}Book {{ service.title }} | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+    .booking-form-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1.25rem;
+        box-shadow: var(--k-shadow-md);
+        padding: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .booking-form-card {
+            padding: 2.5rem;
+        }
+    }
+
+    .booking-form-card input[type="text"],
+    .booking-form-card input[type="email"],
+    .booking-form-card input[type="tel"],
+    .booking-form-card input[type="number"],
+    .booking-form-card input[type="date"],
+    .booking-form-card input[type="time"],
+    .booking-form-card select,
+    .booking-form-card textarea {
+        width: 100%;
+        padding: 0.72rem 1rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+        color: var(--k-text);
+        background-color: #f8fafc;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .booking-form-card input:focus,
+    .booking-form-card select:focus,
+    .booking-form-card textarea:focus {
+        outline: none;
+        border-color: var(--k-blue);
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .booking-form-card textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .summary-sticky-card {
+        position: sticky;
+        top: 96px;
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1.25rem;
+        box-shadow: var(--k-shadow-sm);
+        padding: 1.75rem;
+    }
+
+    .summary-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--k-navy), var(--k-blue));
+        color: #fff;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="container py-5"><div class="row justify-content-center"><div class="col-lg-8">
-    <div class="card market-card p-4 p-md-5"><h1 class="h2 fw-bold">Book {{ service.title }}</h1><p class="text-secondary">With {{ service.worker.get_full_name|default:service.worker.username }} · ₹{{ service.price }}</p>
-        <form method="post">{% csrf_token %}
-            {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
-            <button class="btn btn-primary" type="submit">Confirm booking</button>
-        </form>
+<section class="container py-5">
+    <!-- Back Link -->
+    <a href="{% url 'service_detail' service.slug %}" class="text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-3" style="color: var(--k-muted);">
+        <i class="bi bi-arrow-left"></i> Back to service details
+    </a>
+
+    <div class="row g-4 align-items-start">
+        <!-- Left: Booking Form -->
+        <div class="col-lg-7">
+            <div class="booking-form-card">
+                <div class="mb-4">
+                    <p class="small fw-bold text-uppercase mb-1" style="color: var(--k-blue); letter-spacing: 0.08em;">
+                        Schedule Service
+                    </p>
+                    <h1 class="h2 fw-bold mb-1" style="color: var(--k-navy);">Book {{ service.title }}</h1>
+                    <p class="text-secondary small mb-0">Fill in your preferred date, time, and address details to confirm.</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger k-alert d-flex align-items-center gap-2 py-2 px-3 small mb-3" role="alert">
+                            <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                            <div>{{ form.non_field_errors|striptags }}</div>
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-dark mb-1" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text small text-secondary mt-1">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1 d-flex align-items-center gap-1">
+                                    <i class="bi bi-exclamation-circle"></i> {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <button class="btn btn-k-primary btn-lg w-100 py-3 mt-2 fs-6" type="submit">
+                        <i class="bi bi-check2-circle me-2"></i> Confirm booking
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div class="col-lg-5">
+            <div class="summary-sticky-card">
+                <h2 class="h6 fw-bold text-uppercase mb-3" style="color: var(--k-muted); letter-spacing: 0.06em;">
+                    Booking Summary
+                </h2>
+
+                <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                    <div class="summary-avatar">
+                        {{ service.worker.get_full_name|default:service.worker.username|slice:":1"|upper }}
+                    </div>
+                    <div class="min-w-0">
+                        <strong class="d-block text-truncate" style="color: var(--k-navy);">{{ service.title }}</strong>
+                        <span class="small text-secondary">
+                            with {{ service.worker.get_full_name|default:service.worker.username }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2 small text-secondary">
+                    <span>Category</span>
+                    <span class="fw-semibold text-dark">{{ service.category.name }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+                    <span class="fw-bold" style="color: var(--k-navy);">Service price</span>
+                    <strong class="h4 fw-bold mb-0" style="color: var(--k-navy);">₹{{ service.price }}</strong>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-grid gap-2 small text-secondary">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-check text-success"></i>
+                        <span>Verified Kaarigar professional</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-x-circle text-primary"></i>
+                        <span>Cancel anytime while status is Pending</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</div></div></section>
+</section>
 {% endblock %}

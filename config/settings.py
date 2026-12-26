@@ -1,15 +1,41 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-development-key-change-before-deploying")
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DEBUG is disabled.")
+    SECRET_KEY = "local-development-key-change-before-deploying"
+
+allowed_hosts = os.environ.get("DJANGO_ALLOWED_HOSTS", "")
+if not DEBUG and not allowed_hosts.strip():
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DEBUG is disabled.")
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    for host in (allowed_hosts or "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
+
+DATABASE_ENGINE = os.environ.get("DJANGO_DB_ENGINE", "django.db.backends.sqlite3")
+DATABASE_NAME = os.environ.get("DJANGO_DB_NAME", str(BASE_DIR / "database" / "db.sqlite3"))
+if not DEBUG and not os.environ.get("DJANGO_DB_NAME"):
+    raise ImproperlyConfigured("DJANGO_DB_NAME must be set when DEBUG is disabled.")
+database_config = {
+    "ENGINE": DATABASE_ENGINE,
+    "NAME": DATABASE_NAME,
+}
+if DATABASE_ENGINE != "django.db.backends.sqlite3":
+    database_config.update({
+        "USER": os.environ.get("DJANGO_DB_USER", ""),
+        "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD", ""),
+        "HOST": os.environ.get("DJANGO_DB_HOST", ""),
+        "PORT": os.environ.get("DJANGO_DB_PORT", ""),
+    })
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -51,15 +77,23 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'kaarigar',   # Exact name you created in Workbench
-        'USER': 'root',
-        'PASSWORD': 'Admin@123',
-        'HOST': '127.0.0.1',
-        'PORT': '3306',
-    }
+    "default": database_config,
 }
+
+GEOCODER_REVERSE_URL = os.environ.get(
+    "GEOCODER_REVERSE_URL",
+    "https://nominatim.openstreetmap.org/reverse",
+)
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "true").lower() == "true"
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = (
+        os.environ.get("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "false").lower() == "true"
+    )
+    SECURE_HSTS_PRELOAD = os.environ.get("DJANGO_SECURE_HSTS_PRELOAD", "false").lower() == "true"
 
 AUTH_USER_MODEL = "app.User"
 MIGRATION_MODULES = {"app": "database.migrations"}

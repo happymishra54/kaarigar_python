@@ -1,85 +1,563 @@
 {% extends "base.html" %}
 {% load static %}
+
+{% block extra_head %}
+<style>
+    .hero-modern {
+        background: radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.35), transparent 45%),
+                    radial-gradient(circle at 10% 80%, rgba(245, 158, 11, 0.18), transparent 40%),
+                    linear-gradient(125deg, #0b1933 0%, #0f2447 52%, #1a3f7e 100%);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        padding: 4.5rem 0 5rem;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        background: rgba(245, 158, 11, 0.16);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+    }
+
+    .hero-search-box {
+        background: #fff;
+        border-radius: 1rem;
+        padding: 0.5rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-search-box .form-control {
+        border: 0;
+        box-shadow: none;
+        font-size: 0.95rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+        background: transparent;
+    }
+
+    .hero-search-divider {
+        border-left: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 767.98px) {
+        .hero-search-divider {
+            border-left: 0;
+            border-top: 1px solid #e2e8f0;
+        }
+    }
+
+    .cat-card {
+        border-radius: 1rem;
+        border: 1px solid var(--k-border);
+        background: #fff;
+        padding: 1.25rem 0.9rem;
+        text-align: center;
+        text-decoration: none;
+        color: var(--k-text);
+        transition: all 0.22s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+    }
+
+    .cat-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--k-amber);
+        box-shadow: 0 12px 28px rgba(15, 36, 71, 0.08);
+        color: var(--k-navy);
+    }
+
+    .cat-icon-circle {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.85rem;
+        overflow: hidden;
+        transition: background-color 0.2s ease;
+    }
+
+    .cat-card:hover .cat-icon-circle {
+        background: rgba(245, 158, 11, 0.14);
+    }
+
+    .service-img-wrap {
+        position: relative;
+        overflow: hidden;
+        border-top-left-radius: calc(var(--k-radius) - 1px);
+        border-top-right-radius: calc(var(--k-radius) - 1px);
+        height: 195px;
+        background: #e2e8f0;
+    }
+
+    .service-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+
+    .market-card:hover .service-img-wrap img {
+        transform: scale(1.05);
+    }
+
+    .service-cat-pill {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(15, 36, 71, 0.85);
+        backdrop-filter: blur(6px);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.32rem 0.7rem;
+        border-radius: 999px;
+    }
+
+    .worker-avatar {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .section-eyebrow {
+        color: var(--k-blue);
+        font-weight: 700;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.35rem;
+    }
+
+    .step-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1rem;
+        padding: 1.75rem;
+        height: 100%;
+        position: relative;
+    }
+
+    .step-num {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--k-blue);
+        font-weight: 800;
+        font-size: 1.1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .stats-strip {
+        background: linear-gradient(125deg, #0b1933 0%, #0f2447 100%);
+        color: #fff;
+        border-radius: 1.25rem;
+        padding: 2.5rem 1.5rem;
+        box-shadow: 0 18px 40px rgba(15, 36, 71, 0.18);
+    }
+</style>
+<link rel="stylesheet" href="{% static 'css/home/homepage.css' %}">
+{% endblock %}
+
 {% block content %}
-<section class="hero py-5 py-lg-6">
-    <div class="container py-4">
+<!-- HERO -->
+<section class="hero-modern">
+    <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <span class="badge rounded-pill text-bg-warning mb-3">YOUR LOCAL HOME-SERVICE PLATFORM</span>
-                <h1 class="display-4 fw-bold">Find the right <span class="text-warning">kaarigar</span> for every job.</h1>
-                <p class="lead text-white-50 mt-3">Book skilled, verified professionals for repairs, maintenance, and everyday home services.</p>
-                <form class="row g-2 bg-white p-2 rounded-3 mt-4" method="get" action="{% url 'home' %}">
-                    <div class="col-md-5"><label class="visually-hidden" for="search">Service or worker</label><input id="search" class="form-control form-control-lg border-0" name="search" value="{{ search }}" placeholder="What service do you need?"></div>
-                    <div class="col-md-3"><label class="visually-hidden" for="city">City</label><input id="city" class="form-control form-control-lg border-0" name="city" value="{{ city }}" placeholder="City"></div>
-                    <div class="col-md-2"><label class="visually-hidden" for="state">State</label><input id="state" class="form-control form-control-lg border-0" name="state" value="{{ state }}" placeholder="State"></div>
-                    <div class="col-md-2"><button class="btn btn-warning btn-lg w-100 fw-semibold" type="submit">Search</button></div>
+                <span class="hero-badge mb-3">
+                    <i class="bi bi-patch-check-fill"></i> YOUR LOCAL HOME-SERVICE PLATFORM
+                </span>
+                <h1 class="display-4 fw-extrabold lh-sm mb-3 hero-title">
+                    Find the right <span class="text-warning">kaarigar</span> for every job.
+                </h1>
+                <p class="lead text-white-50 mb-4" style="max-width: 540px;">
+                    Book skilled, verified professionals for repairs, maintenance, and everyday home services—fast, transparent, and hassle-free.
+                </p>
+
+                <!-- Search Bar -->
+                <form class="hero-search-box" method="get" action="{% url 'home' %}" role="search" aria-label="Find a home-service professional">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5 d-flex align-items-center px-3">
+                            <i class="bi bi-search text-secondary me-2"></i>
+                            <label class="visually-hidden" for="search">Service or worker</label>
+                            <input id="search" class="form-control" name="search" value="{{ search }}" placeholder="Plumber, electrician, painter...">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-center px-3 hero-search-divider">
+                            <i class="bi bi-geo-alt text-secondary me-2"></i>
+                            <label class="visually-hidden" for="city">City</label>
+                            <input id="city" class="form-control" name="city" value="{{ city }}" placeholder="City" autocomplete="address-level2">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center px-3 hero-search-divider">
+                            <label class="visually-hidden" for="state">State</label>
+                            <input id="state" class="form-control" name="state" value="{{ state }}" placeholder="State" autocomplete="address-level1">
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button class="btn btn-k-amber py-2 fw-bold" type="submit">Search</button>
+                        </div>
+                    </div>
                 </form>
+
+                <div class="location-lookup mt-3">
+                    <button id="detect-location" class="location-detect-button" type="button" aria-describedby="location-privacy" data-reverse-geocode-url="{{ reverse_geocode_url }}">
+                        <i class="bi bi-crosshair" aria-hidden="true"></i>
+                        <span class="location-button-label">Use my location</span>
+                    </button>
+                    <span id="location-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
+                </div>
+                <p id="location-privacy" class="visually-hidden">
+                    After you allow browser location access, your coordinates are sent to OpenStreetMap for a one-time city lookup. You can edit either field.
+                </p>
+
+                <!-- Trust Row -->
+                <div class="d-flex flex-wrap gap-4 mt-4 small text-white-50">
+                    <span><i class="bi bi-shield-fill-check text-warning me-1"></i> Background-checked pros</span>
+                    <span><i class="bi bi-currency-rupee text-warning me-1"></i> Upfront pricing</span>
+                    <span><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick local booking</span>
+                </div>
             </div>
-            <div class="col-lg-5 text-center"><img class="img-fluid rounded-4 shadow" src="{% static 'images/hero/worker.png' %}" alt="Home service professional"></div>
+
+            <div class="col-lg-5 text-center">
+                    <div class="hero-tools-scene" role="img" aria-label="Illustration of a home-service toolbox with a wrench, hammer, screwdriver, and painting tools">
+                        <div class="tool-scene-orbit tool-scene-orbit-outer" aria-hidden="true"></div>
+                        <div class="tool-scene-orbit tool-scene-orbit-inner" aria-hidden="true"></div>
+                        <div class="toolbox-illustration" aria-hidden="true">
+                            <div class="toolbox-handle"></div>
+                            <div class="toolbox-lid"></div>
+                            <div class="toolbox-body">
+                                <span class="toolbox-emblem"><i class="bi bi-tools"></i></span>
+                                <span class="toolbox-wordmark">KAARIGAR</span>
+                                <span class="toolbox-caption">HOME REPAIR KIT</span>
+                            </div>
+                            <div class="toolbox-drawers">
+                                <span class="toolbox-drawer"><i class="bi bi-wrench-adjustable"></i></span>
+                                <span class="toolbox-drawer"><i class="bi bi-hammer"></i></span>
+                                <span class="toolbox-drawer"><i class="bi bi-screwdriver"></i></span>
+                            </div>
+                        </div>
+                        <span class="tool-service-chip tool-service-chip-plumbing" aria-hidden="true">
+                            <i class="bi bi-wrench-adjustable"></i><span>PLUMBING</span>
+                        </span>
+                        <span class="tool-service-chip tool-service-chip-electrical" aria-hidden="true">
+                            <i class="bi bi-lightning-charge-fill"></i><span>ELECTRICAL</span>
+                        </span>
+                        <span class="tool-service-chip tool-service-chip-carpentry" aria-hidden="true">
+                            <i class="bi bi-hammer"></i><span>CARPENTRY</span>
+                        </span>
+                        <span class="tool-service-chip tool-service-chip-painting" aria-hidden="true">
+                            <i class="bi bi-brush-fill"></i><span>PAINTING</span>
+                        </span>
+                        <span class="tool-scene-spark tool-scene-spark-one" aria-hidden="true"></span>
+                        <span class="tool-scene-spark tool-scene-spark-two" aria-hidden="true"></span>
+                        <span class="tool-scene-spark tool-scene-spark-three" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
+
+<!-- CATEGORIES -->
 <section id="categories" class="container section-space">
-    <div class="d-flex justify-content-between align-items-end mb-4"><div><p class="text-primary fw-bold mb-1">WHAT DO YOU NEED?</p><h2 class="fw-bold mb-0">Popular categories</h2></div></div>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+            <p class="section-eyebrow">What do you need?</p>
+            <h2 class="fw-bold mb-0">Popular categories</h2>
+        </div>
+        <a href="#services" class="text-decoration-none fw-semibold small" style="color: var(--k-blue);">
+            Browse all services <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
     <div class="row g-3">
         {% for category in categories %}
         <div class="col-6 col-md-4 col-lg-2">
-            <a class="card market-card h-100 text-decoration-none text-dark text-center p-3" href="{% url 'home' %}?search={{ category.name|urlencode }}#workers">
-                {% if category.icon %}<img class="mx-auto mb-2" src="{% static category.icon %}" alt="" width="58" height="58">{% else %}<img class="mx-auto mb-2" src="{% static 'images/categories/default.png' %}" alt="" width="58" height="58">{% endif %}
-                <strong>{{ category.name }}</strong>
+            <a class="cat-card" href="{% url 'home' %}?search={{ category.name|urlencode }}#workers">
+                <div class="cat-icon-circle">
+                    {% if category.icon %}
+                        <img src="{% static category.icon %}" alt="" width="46" height="46" loading="lazy" decoding="async" style="object-fit: contain;">
+                    {% else %}
+                        <img src="{% static 'images/categories/default.png' %}" alt="" width="46" height="46" loading="lazy" decoding="async" style="object-fit: contain;">
+                    {% endif %}
+                </div>
+                <strong class="small fw-bold">{{ category.name }}</strong>
             </a>
         </div>
-        {% empty %}<div class="col-12"><p class="text-secondary">Categories are being set up. Please check back soon.</p></div>{% endfor %}
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border rounded-4 text-secondary mb-0">
+                <i class="bi bi-info-circle me-1"></i> Categories are being set up. Please check back soon.
+            </div>
+        </div>
+        {% endfor %}
     </div>
 </section>
-<section id="services" class="bg-white section-space">
+
+<!-- FEATURED SERVICES -->
+<section id="services" class="bg-white border-top border-bottom section-space">
     <div class="container">
-        <p class="text-primary fw-bold mb-1">GET STARTED</p><h2 class="fw-bold mb-4">Featured services</h2>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <p class="section-eyebrow">Get started</p>
+                <h2 class="fw-bold mb-0">Featured services</h2>
+            </div>
+        </div>
+
         <div class="row g-4">
             {% for service in services %}
             <div class="col-md-6 col-lg-4">
-                <article class="card market-card h-100">
-                    {% if service.image %}<img class="card-img-top" src="{{ service.image.url }}" alt="{{ service.title }}" height="180">{% else %}<img class="card-img-top" src="{% static 'images/services/default.jpg' %}" alt="" height="180">{% endif %}
-                    <div class="card-body d-flex flex-column">
-                        <span class="small text-primary">{{ service.category.name }}</span><h3 class="h5 mt-1">{{ service.title }}</h3>
-                        <p class="text-secondary">{{ service.description|truncatewords:18 }}</p>
-                        <div class="mt-auto d-flex justify-content-between align-items-center"><strong>₹{{ service.price }}</strong><a class="btn btn-outline-primary btn-sm" href="{% url 'service_detail' service.slug %}">View service</a></div>
+                <article class="market-card h-100 d-flex flex-column overflow-hidden">
+                    <div class="service-img-wrap">
+                        {% if service.image %}
+                            <img src="{{ service.image.url }}" alt="{{ service.title }}" loading="lazy" decoding="async">
+                        {% else %}
+                            <img src="{% static 'images/services/default.jpg' %}" alt="{{ service.title }}" loading="lazy" decoding="async">
+                        {% endif %}
+                        <span class="service-cat-pill">{{ service.category.name }}</span>
+                    </div>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <h3 class="h5 fw-bold mb-2">{{ service.title }}</h3>
+                        <p class="text-secondary small mb-3 flex-grow-1">{{ service.description|truncatewords:18 }}</p>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="d-block small text-secondary lh-1">Starting at</span>
+                                <strong class="fs-5" style="color: var(--k-navy);">₹{{ service.price }}</strong>
+                            </div>
+                            <a class="btn btn-k-primary btn-sm px-3" href="{% url 'service_detail' service.slug %}">
+                                View service <i class="bi bi-arrow-right-short"></i>
+                            </a>
+                        </div>
                     </div>
                 </article>
             </div>
-            {% empty %}<div class="col-12"><p class="text-secondary">Services will appear here when workers publish their offerings.</p></div>{% endfor %}
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-light border rounded-4 text-secondary mb-0">
+                    <i class="bi bi-briefcase me-1"></i> Services will appear here when workers publish their offerings.
+                </div>
+            </div>
+            {% endfor %}
         </div>
     </div>
 </section>
+
+<!-- VERIFIED WORKERS -->
 <section id="workers" class="container section-space">
-    <div class="d-flex justify-content-between align-items-end mb-4"><div><p class="text-primary fw-bold mb-1">{% if search or city or state %}SEARCH RESULTS{% else %}TRUSTED PROFESSIONALS{% endif %}</p><h2 class="fw-bold mb-0">{% if search or city or state %}Matching workers{% else %}Verified workers near you{% endif %}</h2></div></div>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+            <p class="section-eyebrow">
+                {% if search or city or state %}Search results{% else %}Trusted professionals{% endif %}
+            </p>
+            <h2 class="fw-bold mb-0">
+                {% if search or city or state %}Matching workers{% else %}Verified workers near you{% endif %}
+            </h2>
+        </div>
+        {% if search or city or state %}
+            <a href="{% url 'home' %}#workers" class="btn btn-outline-secondary btn-sm rounded-3">
+                <i class="bi bi-x-circle me-1"></i> Clear filters
+            </a>
+        {% endif %}
+    </div>
+
     <div class="row g-4">
         {% for profile in workers %}
         <div class="col-md-6 col-lg-4">
-            <article class="card market-card h-100 p-3">
+            <article class="market-card h-100 p-4 d-flex flex-column">
                 <div class="d-flex gap-3 align-items-center">
-                    {% if profile.profile_image %}<img class="rounded-circle" src="{{ profile.profile_image.url }}" width="68" height="68" alt="">{% else %}<img class="rounded-circle" src="{% static 'images/workers/default-worker.jpg' %}" width="68" height="68" alt="">{% endif %}
-                    <div><h3 class="h5 mb-1">{{ profile.user.get_full_name|default:profile.user.username }}</h3><span class="badge text-bg-success">Verified</span></div>
+                    {% if profile.profile_image %}
+                        <img class="worker-avatar" src="{{ profile.profile_image.url }}" alt="{{ profile.user.get_full_name|default:profile.user.username }}" loading="lazy" decoding="async">
+                    {% else %}
+                        <img class="worker-avatar" src="{% static 'images/workers/default-worker.jpg' %}" alt="{{ profile.user.get_full_name|default:profile.user.username }}" loading="lazy" decoding="async">
+                    {% endif %}
+                    <div class="flex-grow-1 min-w-0">
+                        <h3 class="h6 fw-bold mb-1 text-truncate">
+                            {{ profile.user.get_full_name|default:profile.user.username }}
+                        </h3>
+                        <span class="badge rounded-pill bg-success bg-opacity-10 text-success fw-semibold">
+                            <i class="bi bi-patch-check-fill me-1"></i> Verified
+                        </span>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge rounded-pill bg-warning bg-opacity-15 text-dark fw-bold">
+                            <i class="bi bi-star-fill text-warning me-1"></i>{{ profile.average_rating|default:"New" }}
+                        </span>
+                    </div>
                 </div>
-                <p class="text-secondary mt-3 mb-2">{{ profile.bio|default:"Skilled local home-service professional."|truncatewords:20 }}</p>
-                <div class="small text-secondary">{{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %} · Rating {{ profile.average_rating|default:"New" }}</div>
-                <div class="mt-auto pt-3 d-flex gap-2">
-                    <a class="btn btn-primary btn-sm" href="{% url 'worker_detail' profile.pk %}">View profile</a>
+
+                <p class="text-secondary small mt-3 mb-3 flex-grow-1">
+                    {{ profile.bio|default:"Skilled local home-service professional."|truncatewords:20 }}
+                </p>
+
+                <div class="small text-secondary mb-3">
+                    <i class="bi bi-geo-alt-fill text-primary me-1"></i>
+                    {{ profile.city|default:"Local Area" }}{% if profile.state %}, {{ profile.state }}{% endif %}
+                </div>
+
+                <div class="d-flex gap-2 pt-3 border-top">
+                    <a class="btn btn-k-primary btn-sm flex-grow-1" href="{% url 'worker_detail' profile.pk %}">
+                        View profile
+                    </a>
                     {% if user.is_authenticated and user.role == "customer" %}
-                    <form method="post" action="{% url 'toggle_favorite' profile.user_id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline-secondary btn-sm" type="submit">{% if profile.user_id in favorite_ids %}Saved{% else %}Save{% endif %}</button></form>
+                    <form method="post" action="{% url 'toggle_favorite' profile.user_id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="btn {% if profile.user_id in favorite_ids %}btn-danger{% else %}btn-outline-secondary{% endif %} btn-sm px-3 rounded-3" type="submit" title="{% if profile.user_id in favorite_ids %}Remove from saved{% else %}Save worker{% endif %}" aria-label="{% if profile.user_id in favorite_ids %}Remove from saved{% else %}Save worker{% endif %}">
+                            <i class="bi {% if profile.user_id in favorite_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        </button>
+                    </form>
                     {% endif %}
                 </div>
             </article>
         </div>
-        {% empty %}<div class="col-12"><div class="alert alert-light border">No verified workers matched your search. Try another service or city.</div></div>{% endfor %}
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border rounded-4 p-4 text-center">
+                <i class="bi bi-search fs-3 text-secondary d-block mb-2"></i>
+                <p class="mb-2 fw-semibold">No verified workers matched your search.</p>
+                <a href="{% url 'home' %}" class="btn btn-outline-primary btn-sm">View all workers</a>
+            </div>
+        </div>
+        {% endfor %}
     </div>
 </section>
-<section class="bg-primary text-white py-4">
-    <div class="container row mx-auto text-center g-3">
-        <div class="col-6 col-lg-3"><strong class="h3">{{ verified_workers }}</strong><div>Verified workers</div></div>
-        <div class="col-6 col-lg-3"><strong class="h3">{{ total_bookings }}</strong><div>Bookings</div></div>
-        <div class="col-6 col-lg-3"><strong class="h3">{{ total_cities }}</strong><div>Cities served</div></div>
-        <div class="col-6 col-lg-3"><strong class="h3">{{ average_rating|floatformat:1 }}</strong><div>Average rating</div></div>
+
+<!-- HOW IT WORKS -->
+<section class="container pb-5">
+    <div class="text-center mb-4">
+        <p class="section-eyebrow">Simple process</p>
+        <h2 class="fw-bold">How Kaarigar works</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="step-card">
+                <span class="step-num">1</span>
+                <h3 class="h5 fw-bold">Search a service</h3>
+                <p class="text-secondary small mb-0">Browse categories or search by skill, city, and state to find verified pros near you.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card">
+                <span class="step-num">2</span>
+                <h3 class="h5 fw-bold">Book with confidence</h3>
+                <p class="text-secondary small mb-0">Compare profiles, upfront pricing, and real ratings before scheduling your booking.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card">
+                <span class="step-num">3</span>
+                <h3 class="h5 fw-bold">Get the job done</h3>
+                <p class="text-secondary small mb-0">Your Kaarigar arrives on time, completes the work, and you can leave a review.</p>
+            </div>
+        </div>
     </div>
 </section>
+
+<!-- FAQ -->
+<section class="faq-section section-space" aria-labelledby="faq-title">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-4">
+                <p class="section-eyebrow">Good to know</p>
+                <h2 id="faq-title" class="fw-bold mb-3">Your questions, answered.</h2>
+                <p class="text-secondary mb-0">A few quick details to help you book with confidence.</p>
+            </div>
+            <div class="col-lg-8">
+                <div class="accordion faq-accordion" id="homeFaq">
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faq-booking-heading">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq-booking" aria-expanded="true" aria-controls="faq-booking">
+                                How do I book a service?
+                            </button>
+                        </h3>
+                        <div id="faq-booking" class="accordion-collapse collapse show" aria-labelledby="faq-booking-heading" data-bs-parent="#homeFaq">
+                            <div class="accordion-body">Choose a service, select a date and time, and share the service address. Sign in as a customer to submit your booking and follow it from your dashboard.</div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faq-verification-heading">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-verification" aria-expanded="false" aria-controls="faq-verification">
+                                Are the professionals verified?
+                            </button>
+                        </h3>
+                        <div id="faq-verification" class="accordion-collapse collapse" aria-labelledby="faq-verification-heading" data-bs-parent="#homeFaq">
+                            <div class="accordion-body">Worker profiles are reviewed before they are marked verified and shown in the marketplace. Look for the verified badge on a profile.</div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faq-pricing-heading">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-pricing" aria-expanded="false" aria-controls="faq-pricing">
+                                Can I see the price before I book?
+                            </button>
+                        </h3>
+                        <div id="faq-pricing" class="accordion-collapse collapse" aria-labelledby="faq-pricing-heading" data-bs-parent="#homeFaq">
+                            <div class="accordion-body">Each service listing shows its starting price. The amount shown on the listing is used when you submit a booking.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PROFESSIONAL SIGN-UP -->
+<section class="container pb-5">
+    <div class="pro-cta d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+        <div>
+            <p class="section-eyebrow mb-2">For skilled professionals</p>
+            <h2 class="h3 fw-bold mb-2">Bring your skills to more homes.</h2>
+            <p class="mb-0 text-secondary">Create a Kaarigar profile and share the services you offer.</p>
+        </div>
+        <a class="btn btn-k-primary px-4 py-3 flex-shrink-0" href="{% url 'register' %}">
+            Join as a professional <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+    </div>
+</section>
+
+<!-- STATS STRIP -->
+<section class="container pb-4">
+    <div class="stats-strip">
+        <div class="row text-center g-4">
+            <div class="col-6 col-lg-3">
+                <div class="display-6 fw-bold text-warning">{{ verified_workers }}</div>
+                <div class="small text-white-50 fw-semibold mt-1">Verified workers</div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="display-6 fw-bold">{{ total_bookings }}</div>
+                <div class="small text-white-50 fw-semibold mt-1">Bookings completed</div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="display-6 fw-bold">{{ total_cities }}</div>
+                <div class="small text-white-50 fw-semibold mt-1">Cities served</div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="display-6 fw-bold text-warning">{% if average_rating %}{{ average_rating|floatformat:1 }}{% else %}&mdash;{% endif %}</div>
+                <div class="small text-white-50 fw-semibold mt-1">Average rating</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/home-location.js' %}" defer></script>
 {% endblock %}

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -16,6 +17,11 @@ def home(request):
     search = request.GET.get("search", "").strip()
     city = request.GET.get("city", "").strip()
     state = request.GET.get("state", "").strip()
+    verified_profiles = WorkerProfile.objects.filter(
+        is_verified=True,
+        user__status=True,
+        user__role=User.Role.WORKER,
+    )
     workers = WorkerProfile.objects.filter(
         is_verified=True,
         user__status=True,
@@ -43,12 +49,13 @@ def home(request):
         "favorite_ids": set(
             Favorite.objects.filter(customer=request.user).values_list("worker_id", flat=True)
         ) if request.user.is_authenticated and request.user.role == User.Role.CUSTOMER else set(),
-        "verified_workers": WorkerProfile.objects.filter(is_verified=True).count(),
-        "total_bookings": Booking.objects.count(),
-        "total_cities": WorkerProfile.objects.exclude(city="").values("city").distinct().count(),
-        "average_rating": WorkerProfile.objects.filter(
+        "verified_workers": verified_profiles.count(),
+        "total_bookings": Booking.objects.filter(status=Booking.Status.COMPLETED).count(),
+        "total_cities": verified_profiles.exclude(city="").values("city").distinct().count(),
+        "average_rating": verified_profiles.filter(
             user__reviews_received__isnull=False
         ).aggregate(value=Avg("user__reviews_received__rating"))["value"] or 0,
+        "reverse_geocode_url": settings.GEOCODER_REVERSE_URL,
         "search": search,
         "city": city,
         "state": state,

@@ -1,58 +1,80 @@
-:root{
-
+:root {
     /* Brand Colors */
+    --primary: #0F2447;
+    --primary-dark: #0B1933;
+    --primary-light: #1E3A6E;
+    --accent-blue: #2563EB;
 
-    --primary:#0F172A;
-    --primary-light:#1E293B;
+    --secondary: #F59E0B;
+    --secondary-hover: #D97706;
+    --secondary-soft: rgba(245, 158, 11, 0.14);
 
-    --secondary:#F59E0B;
+    /* Semantic Status Colors */
+    --success: #10B981;
+    --success-soft: rgba(16, 185, 129, 0.12);
 
-    --success:#10B981;
+    --warning: #F59E0B;
+    --warning-soft: rgba(245, 158, 11, 0.12);
 
-    --danger:#EF4444;
+    --danger: #EF4444;
+    --danger-soft: rgba(239, 68, 68, 0.12);
 
-    --white:#FFFFFF;
+    --info: #3B82F6;
+    --info-soft: rgba(59, 130, 246, 0.12);
 
-    --background:#F8FAFC;
+    /* Neutrals & Surfaces */
+    --white: #FFFFFF;
+    --background: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-hover: #F1F5F9;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
 
-    --surface:#FFFFFF;
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --text: #0F172A;
+    --text-secondary: #334155;
+    --text-light: #64748B;
+    --text-muted: #94A3B8;
 
-    --border:#E2E8F0;
-
-    --text:#1E293B;
-
-    --text-light:#64748B;
-
-
+    /* Gradients */
+    --gradient-hero: linear-gradient(125deg, #0B1933 0%, #102B56 52%, #1E4EA1 100%);
+    --gradient-primary: linear-gradient(135deg, #0F2447, #1E3A6E);
 
     /* Radius */
-
-    --radius-sm:8px;
-
-    --radius:16px;
-
-    --radius-lg:24px;
-
-
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 24px;
+    --radius-pill: 9999px;
 
     /* Shadows */
-
-    --shadow-sm:0 2px 8px rgba(0,0,0,.06);
-
-    --shadow:0 8px 25px rgba(15,23,42,.08);
-
-    --shadow-lg:0 20px 40px rgba(15,23,42,.12);
-
-
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --shadow: 0 10px 30px rgba(15, 36, 71, 0.08);
+    --shadow-lg: 0 20px 45px rgba(15, 36, 71, 0.14);
+    --shadow-amber: 0 6px 18px rgba(245, 158, 11, 0.28);
 
     /* Animation */
+    --transition-fast: 0.15s ease;
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
-    --transition:.3s ease;
+    /* Layout */
+    --container: 1300px;
+    --navbar-height: 72px;
 
-
-
-    /* Max Width */
-
-    --container:1300px;
-
+    /* Compatibility aliases for base.html */
+    --k-navy: var(--primary);
+    --k-navy-light: var(--primary-light);
+    --k-blue: var(--accent-blue);
+    --k-amber: var(--secondary);
+    --k-amber-hover: var(--secondary-hover);
+    --k-bg: var(--background);
+    --k-surface: var(--surface);
+    --k-text: var(--text);
+    --k-muted: var(--text-light);
+    --k-border: var(--border);
+    --k-radius: var(--radius);
+    --k-shadow-sm: var(--shadow-sm);
+    --k-shadow-md: var(--shadow);
+    --k-shadow-lg: var(--shadow-lg);
 }

@@ -1,19 +1,224 @@
 {% extends "base.html" %}
 {% block title %}Worker dashboard | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dash-stat-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1rem;
+        padding: 1.35rem 1.5rem;
+        box-shadow: var(--k-shadow-sm);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .dash-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .booking-row {
+        padding: 1.2rem 1.25rem;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background-color 0.15s ease;
+    }
+
+    .booking-row:last-child {
+        border-bottom: 0;
+    }
+
+    .booking-row:hover {
+        background-color: #f8fafc;
+    }
+
+    .status-pill {
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.14);
+        color: #b45309;
+    }
+
+    .status-accepted,
+    .status-in_progress {
+        background: rgba(59, 130, 246, 0.12);
+        color: #1d4ed8;
+    }
+
+    .status-completed {
+        background: rgba(16, 185, 129, 0.14);
+        color: #047857;
+    }
+
+    .status-cancelled,
+    .status-rejected {
+        background: rgba(239, 68, 68, 0.12);
+        color: #b91c1c;
+    }
+
+    .verify-banner {
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        color: #92400e;
+        border-radius: 0.9rem;
+        padding: 1rem 1.25rem;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <section class="container py-5">
-    <div class="mb-4 d-flex flex-wrap justify-content-between align-items-center"><div><p class="text-primary fw-bold mb-1">WORKER ACCOUNT</p><h1 class="h2 fw-bold">Worker dashboard</h1></div><div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'edit_worker_profile' %}">Edit profile</a><a class="btn btn-primary" href="{% url 'manage_services' %}">Manage services</a></div>
-        {% if profile and not profile.is_verified %}<div class="alert alert-warning">Your profile is awaiting verification. It will appear in public search after an administrator approves it.</div>{% endif %}
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="small fw-bold text-uppercase mb-1" style="color: var(--k-blue); letter-spacing: 0.08em;">
+                Worker Account
+            </p>
+            <h1 class="h2 fw-bold mb-0" style="color: var(--k-navy);">
+                Worker dashboard
+            </h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary rounded-3 fw-semibold d-inline-flex align-items-center gap-2" href="{% url 'edit_worker_profile' %}">
+                <i class="bi bi-person-gear"></i> Edit profile
+            </a>
+            <a class="btn btn-k-primary d-inline-flex align-items-center gap-2" href="{% url 'manage_services' %}">
+                <i class="bi bi-briefcase"></i> Manage services
+            </a>
+        </div>
     </div>
-    <div class="row g-3 mb-4"><div class="col-md-4"><div class="card market-card p-3">Services<strong class="h3">{{ services_count }}</strong></div></div><div class="col-md-4"><div class="card market-card p-3">Pending bookings<strong class="h3">{{ pending_count }}</strong></div></div><div class="col-md-4"><div class="card market-card p-3">Completed<strong class="h3">{{ completed_count }}</strong></div></div></div>
-    <h2 class="h4 fw-bold mb-3">Recent booking requests</h2><div class="card market-card p-3">
-        {% for booking in bookings %}<div class="border-bottom py-3 d-flex flex-column flex-md-row justify-content-between gap-3"><div><strong>{{ booking.service.title }}</strong><div class="small text-secondary">{{ booking.booking_number }} · {{ booking.customer.get_full_name|default:booking.customer.username }}</div><div>{{ booking.booking_date }} at {{ booking.booking_time }} · ₹{{ booking.amount }}</div><span class="badge text-bg-secondary mt-1">{{ booking.get_status_display }}</span></div>
-            <div class="d-flex align-items-center gap-2">
-                {% if booking.status == "pending" %}<form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="accepted"><button class="btn btn-success btn-sm">Accept</button></form><form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button class="btn btn-outline-danger btn-sm">Decline</button></form>
-                {% elif booking.status == "accepted" %}<form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="in_progress"><button class="btn btn-primary btn-sm">Start job</button></form>
-                {% elif booking.status == "in_progress" %}<form method="post" action="{% url 'update_booking_status' booking.pk %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button class="btn btn-success btn-sm">Complete</button></form>{% endif %}
+
+    {% if profile and not profile.is_verified %}
+    <div class="verify-banner d-flex align-items-start gap-3 mb-4" role="alert">
+        <i class="bi bi-shield-exclamation fs-5 mt-1 flex-shrink-0"></i>
+        <div>
+            <strong class="d-block">Profile awaiting verification</strong>
+            <span class="small">Your profile will appear in public search results after an administrator approves it.</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="dash-stat-card">
+                <div>
+                    <span class="small fw-semibold text-secondary d-block mb-1">Active Services</span>
+                    <strong class="h2 fw-bold mb-0" style="color: var(--k-navy);">{{ services_count }}</strong>
+                </div>
+                <span class="dash-stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--k-blue);">
+                    <i class="bi bi-tools"></i>
+                </span>
             </div>
-        </div>{% empty %}<p class="text-secondary mb-0">No booking requests yet.</p>{% endfor %}
+        </div>
+        <div class="col-md-4">
+            <div class="dash-stat-card">
+                <div>
+                    <span class="small fw-semibold text-secondary d-block mb-1">Pending Bookings</span>
+                    <strong class="h2 fw-bold mb-0" style="color: #b45309;">{{ pending_count }}</strong>
+                </div>
+                <span class="dash-stat-icon" style="background: rgba(245, 158, 11, 0.14); color: #d97706;">
+                    <i class="bi bi-hourglass-split"></i>
+                </span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dash-stat-card">
+                <div>
+                    <span class="small fw-semibold text-secondary d-block mb-1">Completed</span>
+                    <strong class="h2 fw-bold mb-0" style="color: #047857;">{{ completed_count }}</strong>
+                </div>
+                <span class="dash-stat-icon" style="background: rgba(16, 185, 129, 0.14); color: #059669;">
+                    <i class="bi bi-check-circle-fill"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Booking Requests -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0" style="color: var(--k-navy);">Recent booking requests</h2>
+    </div>
+
+    <div class="market-card overflow-hidden">
+        {% for booking in bookings %}
+        <div class="booking-row d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <strong class="fs-6" style="color: var(--k-navy);">{{ booking.service.title }}</strong>
+                    <span class="small text-secondary">#{{ booking.booking_number }}</span>
+                </div>
+                <div class="d-flex flex-wrap gap-3 small text-secondary mb-2">
+                    <span><i class="bi bi-person me-1"></i>{{ booking.customer.get_full_name|default:booking.customer.username }}</span>
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ booking.booking_date }}</span>
+                    <span><i class="bi bi-clock me-1"></i>{{ booking.booking_time }}</span>
+                    <span class="fw-bold text-dark">₹{{ booking.amount }}</span>
+                </div>
+                <span class="status-pill status-{{ booking.status|lower }}">
+                    <i class="bi {% if booking.status == 'completed' %}bi-check-circle-fill{% elif booking.status == 'pending' %}bi-clock-fill{% elif booking.status == 'cancelled' or booking.status == 'rejected' %}bi-x-circle-fill{% else %}bi-dot{% endif %}"></i>
+                    {{ booking.get_status_display }}
+                </span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                {% if booking.status == "pending" %}
+                    <form method="post" action="{% url 'update_booking_status' booking.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="accepted">
+                        <button class="btn btn-success btn-sm rounded-3 fw-semibold px-3" type="submit">
+                            <i class="bi bi-check-lg me-1"></i> Accept
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'update_booking_status' booking.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="cancelled">
+                        <button class="btn btn-outline-danger btn-sm rounded-3 fw-semibold px-3" type="submit">
+                            Decline
+                        </button>
+                    </form>
+                {% elif booking.status == "accepted" %}
+                    <form method="post" action="{% url 'update_booking_status' booking.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="in_progress">
+                        <button class="btn btn-k-primary btn-sm rounded-3 px-3" type="submit">
+                            <i class="bi bi-play-fill me-1"></i> Start job
+                        </button>
+                    </form>
+                {% elif booking.status == "in_progress" %}
+                    <form method="post" action="{% url 'update_booking_status' booking.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="completed">
+                        <button class="btn btn-success btn-sm rounded-3 fw-semibold px-3" type="submit">
+                            <i class="bi bi-check2-all me-1"></i> Complete
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-5 text-center">
+            <i class="bi bi-inbox fs-2 text-secondary d-block mb-2"></i>
+            <p class="fw-semibold mb-1">No booking requests yet</p>
+            <p class="small text-secondary mb-3">Once customers book your services, you can accept and manage them here.</p>
+            <a class="btn btn-k-primary btn-sm" href="{% url 'manage_services' %}">Manage services</a>
+        </div>
+        {% endfor %}
     </div>
 </section>
 {% endblock %}

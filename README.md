@@ -12,7 +12,7 @@ This is the Python/Django counterpart to the Laravel Kaarigar marketplace. It ke
    python -m pip install -r requirements.txt
    ```
 
-2. Create the local database, seed the common service categories, and create an administrator:
+2. Create the local SQLite database, seed the common service categories, and create an administrator:
 
    ```powershell
    python manage.py migrate
@@ -27,6 +27,23 @@ This is the Python/Django counterpart to the Laravel Kaarigar marketplace. It ke
    ```
 
 Visit `http://127.0.0.1:8000/`. Manage catalog data, user accounts, and worker verification at `/admin/`.
+
+## Production configuration
+
+Do not deploy with `DEBUG=True` or the local development secret key. Configure these environment variables before starting Django:
+
+- `DJANGO_DEBUG=False`
+- `DJANGO_SECRET_KEY` with a unique, randomly generated secret
+- `DJANGO_ALLOWED_HOSTS` with the production hostnames, comma-separated
+- `DJANGO_DB_ENGINE` and `DJANGO_DB_NAME` for the production database
+- `DJANGO_DB_USER`, `DJANGO_DB_PASSWORD`, `DJANGO_DB_HOST`, and `DJANGO_DB_PORT` when required by that database
+- `GEOCODER_REVERSE_URL` to select a reverse-geocoding endpoint (defaults to OpenStreetMap Nominatim)
+
+Install the compatible Django database driver for the selected production database backend.
+
+With debug disabled, startup fails if the secret key, allowed hosts, or database name is missing. HTTPS redirects and secure session/CSRF cookies are enabled by default; configure the trusted proxy's HTTPS forwarding in Django if TLS terminates upstream. Set `DJANGO_SECURE_HSTS_SECONDS` to control the HSTS duration. Enable `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=True` or `DJANGO_SECURE_HSTS_PRELOAD=True` only after confirming every affected hostname is HTTPS-only. Run `python manage.py check --deploy` and `python manage.py collectstatic` as part of deployment.
+
+The homepage requests browser location only after the visitor selects “Use my location”; it sends coordinates to the configured reverse-geocoder to suggest an editable city and state. The default public Nominatim service has a strict maximum of one request per second per application and is intended for moderate, user-triggered use. Use a hosted or self-managed endpoint via `GEOCODER_REVERSE_URL` if traffic may exceed that limit.
 
 ## Structure
 

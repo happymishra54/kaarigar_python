@@ -1,13 +1,193 @@
 {% extends "base.html" %}
 {% block title %}Review worker | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+    .review-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1.25rem;
+        box-shadow: var(--k-shadow-md);
+        padding: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .review-card {
+            padding: 2.75rem;
+        }
+    }
+
+    .review-worker-strip {
+        background: #f8fafc;
+        border: 1px solid var(--k-border);
+        border-radius: 0.95rem;
+        padding: 1rem 1.15rem;
+    }
+
+    .review-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--k-navy), var(--k-blue));
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.05rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    /* Interactive Star Rating */
+    .star-picker {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        gap: 0.35rem;
+    }
+
+    .star-picker input {
+        display: none;
+    }
+
+    .star-picker label {
+        font-size: 2rem;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: color 0.15s ease, transform 0.15s ease;
+        line-height: 1;
+    }
+
+    .star-picker label:hover,
+    .star-picker label:hover ~ label,
+    .star-picker input:checked ~ label {
+        color: #f59e0b;
+    }
+
+    .star-picker label:hover {
+        transform: scale(1.12);
+    }
+
+    .review-textarea {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+        color: var(--k-text);
+        background-color: #f8fafc;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        resize: vertical;
+    }
+
+    .review-textarea:focus {
+        outline: none;
+        border-color: var(--k-blue);
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="container py-5"><div class="row justify-content-center"><div class="col-lg-7">
-    <div class="card market-card p-4 p-md-5"><h1 class="h2 fw-bold">Review your service</h1><p class="text-secondary">{{ booking.service.title }} · {{ booking.worker.get_full_name|default:booking.worker.username }}</p>
-        <form method="post">{% csrf_token %}
-            <div class="mb-3"><label class="form-label" for="rating">Rating</label><select class="form-select" name="rating" id="rating" required><option value="">Choose a rating</option>{% for value in "12345" %}<option value="{{ value }}">{{ value }} / 5</option>{% endfor %}</select></div>
-            <div class="mb-3"><label class="form-label" for="comment">Comment</label><textarea class="form-control" name="comment" id="comment" rows="4" maxlength="2000"></textarea></div>
-            <button class="btn btn-primary" type="submit">Submit review</button>
-        </form>
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Back Link -->
+            <a href="{% url 'dashboard' %}" class="text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-3" style="color: var(--k-muted);">
+                <i class="bi bi-arrow-left"></i> Back to dashboard
+            </a>
+
+            <div class="review-card">
+                <div class="mb-4">
+                    <p class="small fw-bold text-uppercase mb-1" style="color: var(--k-blue); letter-spacing: 0.08em;">
+                        Share Your Feedback
+                    </p>
+                    <h1 class="h2 fw-bold mb-1" style="color: var(--k-navy);">Review your service</h1>
+                    <p class="text-secondary small mb-0">Your honest rating helps other homeowners pick trusted Kaarigars.</p>
+                </div>
+
+                <!-- Service / Worker Strip -->
+                <div class="review-worker-strip d-flex align-items-center gap-3 mb-4">
+                    <div class="review-avatar">
+                        {{ booking.worker.get_full_name|default:booking.worker.username|slice:":1"|upper }}
+                    </div>
+                    <div class="min-w-0">
+                        <strong class="d-block text-truncate" style="color: var(--k-navy);">{{ booking.service.title }}</strong>
+                        <span class="small text-secondary">
+                            {{ booking.worker.get_full_name|default:booking.worker.username }}
+                        </span>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Star Rating Picker -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-dark d-block mb-2">
+                            How would you rate the service? <span class="text-danger">*</span>
+                        </label>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div class="star-picker" role="radiogroup" aria-label="Rating">
+                                <input type="radio" id="star5" name="rating" value="5" required>
+                                <label for="star5" title="5 stars - Excellent"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4" title="4 stars - Very Good"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3" title="3 stars - Good"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2" title="2 stars - Fair"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1" title="1 star - Poor"><i class="bi bi-star-fill"></i></label>
+                            </div>
+                            <span id="ratingLabel" class="small fw-semibold text-secondary">Select a rating</span>
+                        </div>
+                    </div>
+
+                    <!-- Comment -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-semibold text-dark mb-0" for="comment">
+                                Comment <span class="text-secondary fw-normal">(optional)</span>
+                            </label>
+                            <span id="charCount" class="small text-secondary">0 / 2000</span>
+                        </div>
+                        <textarea class="review-textarea" name="comment" id="comment" rows="4" maxlength="2000" placeholder="Tell us about punctuality, work quality, and overall experience..."></textarea>
+                    </div>
+
+                    <button class="btn btn-k-primary btn-lg w-100 py-3 fs-6" type="submit">
+                        <i class="bi bi-send me-2"></i> Submit review
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
-</div></div></section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const labels = {
+        1: 'Poor',
+        2: 'Fair',
+        3: 'Good',
+        4: 'Very Good',
+        5: 'Excellent!'
+    };
+    const ratingLabel = document.getElementById('ratingLabel');
+    document.querySelectorAll('input[name="rating"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            ratingLabel.textContent = `${radio.value} / 5 — ${labels[radio.value]}`;
+            ratingLabel.style.color = '#0f2447';
+        });
+    });
+
+    const commentBox = document.getElementById('comment');
+    const charCount = document.getElementById('charCount');
+    if (commentBox && charCount) {
+        commentBox.addEventListener('input', () => {
+            charCount.textContent = `${commentBox.value.length} / 2000`;
+        });
+    }
+</script>
 {% endblock %}

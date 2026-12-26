@@ -1,2 +1,78 @@
 {% extends "base.html" %}
-{% block content %}<section class="container py-5"><h1>Page not found</h1><a href="{% url 'home' %}">Return home</a></section>{% endblock %}
+{% block title %}Page not found | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+    .error-wrapper {
+        min-height: calc(100vh - 240px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3.5rem 0;
+    }
+
+    .error-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1.5rem;
+        box-shadow: var(--k-shadow-md);
+        padding: 3rem 2rem;
+        max-width: 520px;
+        width: 100%;
+        text-align: center;
+    }
+
+    @media (min-width: 576px) {
+        .error-card {
+            padding: 3.5rem 3rem;
+        }
+    }
+
+    .error-icon-badge {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--k-blue);
+        font-size: 2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .error-code {
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--k-blue);
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="container error-wrapper">
+    <div class="error-card">
+        <span class="error-icon-badge">
+            <i class="bi bi-compass"></i>
+        </span>
+
+        <div class="error-code">Error 404</div>
+        <h1 class="h2 fw-bold mb-2" style="color: var(--k-navy);">Page not found</h1>
+        <p class="text-secondary small mb-4">
+            The page you're looking for doesn't exist or may have been moved. Head back home or browse available services.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-k-primary px-4 py-2" href="{% url 'home' %}">
+                <i class="bi bi-house-door me-1"></i> Return home
+            </a>
+            <a class="btn btn-outline-secondary rounded-3 px-4 py-2 fw-semibold" href="{% url 'home' %}#services">
+                Browse services
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

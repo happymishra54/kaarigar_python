@@ -44,6 +44,50 @@ class MarketplaceTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertNotContains(response, "Asha")
 
+    def test_home_offers_location_detection_and_editable_city_state_fields(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, 'id="detect-location"')
+        self.assertContains(response, 'id="location-status" class="visually-hidden"')
+        self.assertContains(response, 'id="location-privacy" class="visually-hidden"')
+        self.assertContains(response, "© OpenStreetMap contributors")
+        self.assertContains(response, 'id="city"')
+        self.assertContains(response, 'id="state"')
+        self.assertContains(
+            response,
+            'data-reverse-geocode-url="https://nominatim.openstreetmap.org/reverse"',
+        )
+
+    def test_home_footer_includes_requested_navigation_and_contact_links(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, "Your trusted platform for finding skilled and verified professionals.")
+        self.assertContains(response, "Popular Services")
+        self.assertContains(response, 'href="/?search=Electrician"')
+        self.assertContains(response, 'href="mailto:info@kaarigar.net"')
+        self.assertContains(response, 'href="tel:+918558008825"')
+        self.assertContains(response, 'href="https://wa.me/918558008825"')
+        self.assertContains(response, "Chat with Kaarigar on WhatsApp at +91 85580-08825")
+        self.assertContains(response, "Privacy Policy")
+        self.assertContains(response, "Terms &amp; Conditions")
+
+    def test_home_completed_booking_stat_excludes_pending_bookings(self):
+        booking_data = {
+            "customer": self.customer,
+            "worker": self.worker,
+            "service": self.service,
+            "booking_date": date.today() + timedelta(days=1),
+            "booking_time": time(10, 30),
+            "address": "12 Market Road",
+            "amount": self.service.price,
+        }
+        Booking.objects.create(**booking_data, status=Booking.Status.PENDING)
+        Booking.objects.create(**booking_data, status=Booking.Status.COMPLETED)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.context["total_bookings"], 1)
+
     def test_customer_can_book_and_cancel_pending_service(self):
         self.client.force_login(self.customer)
         response = self.client.post(

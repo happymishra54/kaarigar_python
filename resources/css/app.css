@@ -2,6 +2,7 @@
 @import "./reset.css";
 @import "./layout.css";
 @import "./typography.css";
+@import "./accessibility.css";
 @import "./buttons.css";
 @import "./cards.css";
 @import "./forms.css";

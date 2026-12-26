@@ -1,17 +1,210 @@
 {% extends "base.html" %}
 {% block title %}Log in | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-wrapper {
+        min-height: calc(100vh - 220px);
+        display: flex;
+        align-items: center;
+        padding: 3rem 0;
+    }
+
+    .auth-shell {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1.5rem;
+        box-shadow: var(--k-shadow-lg);
+        overflow: hidden;
+        max-width: 960px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .auth-brand-panel {
+        background: radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.22), transparent 45%),
+                    linear-gradient(145deg, #0b1933 0%, #0f2447 55%, #1a3f7e 100%);
+        color: #fff;
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    .auth-form-panel {
+        padding: 2.75rem 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+        .auth-form-panel {
+            padding: 3.5rem 3.25rem;
+        }
+    }
+
+    .auth-form-panel input[type="text"],
+    .auth-form-panel input[type="email"],
+    .auth-form-panel input[type="password"] {
+        width: 100%;
+        padding: 0.72rem 1rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+        color: var(--k-text);
+        background-color: #f8fafc;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .auth-form-panel input:focus {
+        outline: none;
+        border-color: var(--k-blue);
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .pw-toggle-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        padding: 0.25rem;
+        cursor: pointer;
+    }
+
+    .pw-toggle-btn:hover {
+        color: var(--k-navy);
+    }
+
+    .auth-trust-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .auth-trust-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fbbf24;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="container py-5">
-    <div class="card market-card mx-auto p-4 p-md-5" style="max-width: 520px">
-        <h1 class="h2 fw-bold">Welcome back</h1><p class="text-secondary">Log in to manage your Kaarigar account.</p>
-        <form method="post">{% csrf_token %}
-            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-            {% for field in form %}
-                <div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
-            {% endfor %}
-            <button class="btn btn-primary w-100" type="submit">Log in</button>
-        </form>
-        <p class="mb-0 mt-3 text-center">New here? <a href="{% url 'register' %}">Create an account</a></p>
+<section class="container auth-wrapper">
+    <div class="auth-shell">
+        <div class="row g-0">
+            <!-- Left Brand Panel (Desktop) -->
+            <div class="col-lg-5 d-none d-lg-flex auth-brand-panel">
+                <div>
+                    <span class="badge rounded-pill bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 py-2 mb-4">
+                        <i class="bi bi-shield-check me-1"></i> Trusted Home Services
+                    </span>
+                    <h2 class="fw-bold lh-sm mb-3">Welcome back to Kaarigar.</h2>
+                    <p class="text-white-50 small mb-0">
+                        Manage your bookings, connect with verified professionals, and keep every home project on track.
+                    </p>
+                </div>
+
+                <div class="d-grid gap-3 pt-4 border-top border-white border-opacity-10">
+                    <div class="auth-trust-item">
+                        <span class="auth-trust-icon"><i class="bi bi-patch-check-fill"></i></span>
+                        <span>Verified local professionals</span>
+                    </div>
+                    <div class="auth-trust-item">
+                        <span class="auth-trust-icon"><i class="bi bi-calendar-check-fill"></i></span>
+                        <span>Fast, transparent booking</span>
+                    </div>
+                    <div class="auth-trust-item">
+                        <span class="auth-trust-icon"><i class="bi bi-lock-fill"></i></span>
+                        <span>Secure account access</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="col-lg-7 auth-form-panel">
+                <div class="mb-4">
+                    <h1 class="h3 fw-bold mb-1" style="color: var(--k-navy);">Log in</h1>
+                    <p class="text-secondary small mb-0">Enter your credentials to access your Kaarigar account.</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger k-alert d-flex align-items-center gap-2 py-2 px-3 small mb-3" role="alert">
+                            <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                            <div>{{ form.non_field_errors|striptags }}</div>
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-dark mb-1" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+                            {% if field.field.widget.input_type == "password" %}
+                                <div class="position-relative">
+                                    {{ field }}
+                                    <button type="button" class="pw-toggle-btn" data-target="{{ field.id_for_label }}" aria-label="Show or hide password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1 d-flex align-items-center gap-1">
+                                    <i class="bi bi-exclamation-circle"></i> {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <button class="btn btn-k-primary w-100 py-2 mt-2 fs-6" type="submit">
+                        Log in <i class="bi bi-arrow-right-short"></i>
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <p class="small text-secondary mb-0">
+                        New to Kaarigar?
+                        <a href="{% url 'register' %}" class="fw-bold text-decoration-none" style="color: var(--k-blue);">Create an account</a>
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.pw-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        });
+    });
+</script>
 {% endblock %}

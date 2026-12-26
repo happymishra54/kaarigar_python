@@ -1,12 +1,138 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+    .service-form-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1.25rem;
+        box-shadow: var(--k-shadow-md);
+        padding: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .service-form-card {
+            padding: 2.75rem;
+        }
+    }
+
+    .service-form-card input[type="text"],
+    .service-form-card input[type="number"],
+    .service-form-card input[type="url"],
+    .service-form-card input[type="email"],
+    .service-form-card select,
+    .service-form-card textarea {
+        width: 100%;
+        padding: 0.72rem 1rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+        color: var(--k-text);
+        background-color: #f8fafc;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .service-form-card input[type="file"] {
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 0.75rem;
+        font-size: 0.9rem;
+        background-color: #f8fafc;
+        color: var(--k-muted);
+        cursor: pointer;
+    }
+
+    .service-form-card input[type="checkbox"] {
+        width: 1.15rem;
+        height: 1.15rem;
+        accent-color: var(--k-blue);
+        cursor: pointer;
+        border-radius: 0.25rem;
+    }
+
+    .service-form-card input:focus,
+    .service-form-card select:focus,
+    .service-form-card textarea:focus {
+        outline: none;
+        border-color: var(--k-blue);
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .service-form-card textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="container py-5"><div class="row justify-content-center"><div class="col-lg-8">
-    <div class="card market-card p-4 p-md-5"><h1 class="h2 fw-bold">{{ title }}</h1>
-        <form method="post" enctype="multipart/form-data">{% csrf_token %}
-            {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
-            <button class="btn btn-primary" type="submit">Save service</button> <a class="btn btn-link" href="{% url 'manage_services' %}">Cancel</a>
-        </form>
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Back Link -->
+            <a href="{% url 'manage_services' %}" class="text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-3" style="color: var(--k-muted);">
+                <i class="bi bi-arrow-left"></i> Back to your services
+            </a>
+
+            <div class="service-form-card">
+                <div class="mb-4">
+                    <p class="small fw-bold text-uppercase mb-1" style="color: var(--k-blue); letter-spacing: 0.08em;">
+                        Worker Account
+                    </p>
+                    <h1 class="h2 fw-bold mb-1" style="color: var(--k-navy);">{{ title }}</h1>
+                    <p class="text-secondary small mb-0">Fill in clear details and pricing so customers know what to expect.</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger k-alert d-flex align-items-center gap-2 py-2 px-3 small mb-3" role="alert">
+                            <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                            <div>{{ form.non_field_errors|striptags }}</div>
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="mb-3 d-flex align-items-center gap-2 p-3 rounded-3" style="background: #f8fafc; border: 1px solid var(--k-border);">
+                                {{ field }}
+                                <label class="form-label small fw-semibold text-dark mb-0" for="{{ field.id_for_label }}" style="cursor: pointer;">
+                                    {{ field.label }}
+                                </label>
+                            </div>
+                        {% else %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-dark mb-1" for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text small text-secondary mt-1">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1 d-flex align-items-center gap-1">
+                                        <i class="bi bi-exclamation-circle"></i> {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 pt-3 mt-4 border-top">
+                        <button class="btn btn-k-primary px-4 py-2" type="submit">
+                            <i class="bi bi-check2-circle me-1"></i> Save service
+                        </button>
+                        <a class="btn btn-outline-secondary rounded-3 px-4 py-2 fw-semibold" href="{% url 'manage_services' %}">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-</div></div></section>
+</section>
 {% endblock %}
