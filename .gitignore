@@ -1,8 +1,9 @@
 .env
+*.env
+database/db.sqlite3
+storage/private/
+storage/media/
+storage/static/
 __pycache__/
-*.py[cod]
-db.sqlite3
-media/
-staticfiles/
+*.pyc
 .venv/
-venv/

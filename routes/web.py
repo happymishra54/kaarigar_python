@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from app import views
-
+from django.contrib.auth.views import LogoutView
 
 urlpatterns = [
     path(
@@ -12,8 +12,10 @@ urlpatterns = [
     ),
     path("", views.home, name="home"),
     path("login/", views.login_view, name="login"),
-    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
-    path("register/", views.register, name="register"),
+    path("logout/", LogoutView.as_view(next_page="home"), name="logout"),
+    path("register/", views.register_view, name="register"),
+    path("verify-otp/", views.verify_otp_view, name="verify_otp"),
+    path("resend-otp/", views.resend_otp_view, name="resend_otp"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("services/<slug:slug>/", views.service_detail, name="service_detail"),
     path("services/<int:service_id>/book/", views.create_booking, name="create_booking"),

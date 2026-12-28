@@ -1,10 +1,13 @@
-from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
 from django.urls import include, path
+
+from app.views import admin_dashboard
 
 
 urlpatterns = [
+    path("admin/dashboard/", admin_dashboard, name="admin_dashboard"),
     path("admin/", admin.site.urls),
     path("api/", include("routes.api")),
     path("", include("routes.web")),

@@ -20,6 +20,10 @@ ALLOWED_HOSTS = [
     for host in (allowed_hosts or "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
+if DEBUG:
+    for local_host in ("127.0.0.1", "localhost"):
+        if local_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(local_host)
 
 DATABASE_ENGINE = os.environ.get("DJANGO_DB_ENGINE", "django.db.backends.sqlite3")
 DATABASE_NAME = os.environ.get("DJANGO_DB_NAME", str(BASE_DIR / "database" / "db.sqlite3"))
@@ -113,10 +117,20 @@ TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "resources", BASE_DIR / "public"]
+
+STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
+STATICFILES_DIRS = [
+    BASE_DIR / "public",
+    ("css", BASE_DIR / "resources" / "css"),
+    ("js", BASE_DIR / "resources" / "js"),
+]
 STATIC_ROOT = BASE_DIR / "storage" / "static"
-MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "storage" / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# sms provider settings
+SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "console")  # e.g. "msg91", "fast2sms", "twilio"
+SMS_API_KEY = os.environ.get("SMS_API_KEY", "")
+SMS_SENDER_ID = os.environ.get("SMS_SENDER_ID", "KAARGR")

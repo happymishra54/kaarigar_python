@@ -10,47 +10,39 @@
         padding: 3rem 0;
     }
 
-    .auth-shell {
+    .auth-card {
         background: #fff;
         border: 1px solid var(--k-border);
         border-radius: 1.5rem;
         box-shadow: var(--k-shadow-lg);
-        overflow: hidden;
-        max-width: 1020px;
+        padding: 2.5rem 2.25rem;
+        max-width: 500px;
         width: 100%;
         margin: 0 auto;
     }
 
-    .auth-brand-panel {
-        background: radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.22), transparent 45%),
-                    linear-gradient(145deg, #0b1933 0%, #0f2447 55%, #1a3f7e 100%);
-        color: #fff;
-        padding: 3rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        position: relative;
-    }
-
-    .auth-form-panel {
-        padding: 2.5rem 2.25rem;
-    }
-
-    @media (min-width: 768px) {
-        .auth-form-panel {
-            padding: 3.25rem 3.25rem;
+    @media (min-width: 576px) {
+        .auth-card {
+            padding: 3rem;
         }
     }
 
-    .auth-form-panel input[type="text"],
-    .auth-form-panel input[type="email"],
-    .auth-form-panel input[type="password"],
-    .auth-form-panel input[type="tel"],
-    .auth-form-panel input[type="number"],
-    .auth-form-panel select,
-    .auth-form-panel textarea {
+    .auth-icon-badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--k-blue);
+        font-size: 1.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .auth-input {
         width: 100%;
-        padding: 0.72rem 1rem;
+        padding: 0.78rem 1rem;
         border: 1px solid #cbd5e1;
         border-radius: 0.75rem;
         font-size: 0.95rem;
@@ -59,148 +51,175 @@
         transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
-    .auth-form-panel input:focus,
-    .auth-form-panel select:focus,
-    .auth-form-panel textarea:focus {
+    .auth-input:focus {
         outline: none;
         border-color: var(--k-blue);
         background-color: #fff;
         box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
     }
 
-    .auth-form-panel .form-text {
-        font-size: 0.8rem;
-        color: #64748b;
-        margin-top: 0.35rem;
-    }
-
-    .pw-toggle-btn {
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        border: 0;
-        background: transparent;
-        color: #64748b;
-        padding: 0.25rem;
-        cursor: pointer;
-    }
-
-    .pw-toggle-btn:hover {
-        color: var(--k-navy);
-    }
-
-    .auth-trust-item {
+    .phone-input-group {
         display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: 0.9rem;
-        color: rgba(255, 255, 255, 0.85);
+        align-items: stretch;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        background: #f8fafc;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
-    .auth-trust-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.1);
-        color: #fbbf24;
+    .phone-input-group:focus-within {
+        border-color: var(--k-blue);
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .phone-prefix {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
+        padding: 0 0.95rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--k-navy);
+        background: #f1f5f9;
+        border-right: 1px solid #e2e8f0;
+        user-select: none;
+    }
+
+    .phone-input-group input {
+        border: 0;
+        background: transparent;
+        padding: 0.78rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--k-text);
+        width: 100%;
+    }
+
+    .phone-input-group input:focus {
+        outline: none;
+    }
+
+    /* Role Card Selector */
+    .role-option input {
+        display: none;
+    }
+
+    .role-option label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.95rem 0.75rem;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 0.9rem;
+        background: #f8fafc;
+        color: var(--k-muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+    }
+
+    .role-option label i {
+        font-size: 1.35rem;
+    }
+
+    .role-option input:checked + label {
+        border-color: var(--k-blue);
+        background: rgba(37, 99, 235, 0.06);
+        color: var(--k-navy);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 </style>
 {% endblock %}
 
 {% block content %}
 <section class="container auth-wrapper">
-    <div class="auth-shell">
-        <div class="row g-0">
-            <!-- Left Brand Panel (Desktop) -->
-            <div class="col-lg-5 d-none d-lg-flex auth-brand-panel">
-                <div>
-                    <span class="badge rounded-pill bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 py-2 mb-4">
-                        <i class="bi bi-stars me-1"></i> Get Started Free
-                    </span>
-                    <h2 class="fw-bold lh-sm mb-3">Join the Kaarigar community.</h2>
-                    <p class="text-white-50 small mb-0">
-                        Sign up as a customer to book trusted home services, or register as a skilled professional to grow your local business.
-                    </p>
-                </div>
+    <div class="auth-card text-center">
+        <span class="auth-icon-badge">
+            <i class="bi bi-person-plus-fill"></i>
+        </span>
 
-                <div class="d-grid gap-3 pt-4 border-top border-white border-opacity-10">
-                    <div class="auth-trust-item">
-                        <span class="auth-trust-icon"><i class="bi bi-person-check-fill"></i></span>
-                        <span>Separate Customer & Worker roles</span>
+        <h1 class="h3 fw-bold mb-2" style="color: var(--k-navy);">Create your account</h1>
+        <p class="text-secondary small mb-4">
+            Sign up in seconds using your mobile number.
+        </p>
+
+        <form method="post" class="text-start" novalidate>
+            {% csrf_token %}
+
+            <!-- Role Selector -->
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-dark mb-2">I want to join as a</label>
+                <div class="row g-2">
+                    <div class="col-6 role-option">
+                        <input type="radio" id="role_customer" name="role" value="customer" checked>
+                        <label for="role_customer">
+                            <i class="bi bi-house-heart-fill text-primary"></i>
+                            <span class="fw-bold small">Customer</span>
+                            <span class="text-secondary" style="font-size: 0.74rem;">Book services</span>
+                        </label>
                     </div>
-                    <div class="auth-trust-item">
-                        <span class="auth-trust-icon"><i class="bi bi-shield-fill-check"></i></span>
-                        <span>Verified profiles & reviews</span>
-                    </div>
-                    <div class="auth-trust-item">
-                        <span class="auth-trust-icon"><i class="bi bi-lightning-charge-fill"></i></span>
-                        <span>Book or manage jobs in minutes</span>
+                    <div class="col-6 role-option">
+                        <input type="radio" id="role_worker" name="role" value="worker">
+                        <label for="role_worker">
+                            <i class="bi bi-tools text-warning"></i>
+                            <span class="fw-bold small">Worker</span>
+                            <span class="text-secondary" style="font-size: 0.74rem;">Offer services</span>
+                        </label>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Form Panel -->
-            <div class="col-lg-7 auth-form-panel">
-                <div class="mb-4">
-                    <h1 class="h3 fw-bold mb-1" style="color: var(--k-navy);">Create your account</h1>
-                    <p class="text-secondary small mb-0">Choose your role and fill in your details to get started.</p>
-                </div>
+            <!-- Full Name -->
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-dark mb-1" for="full_name">
+                    Full name
+                </label>
+                <input
+                    type="text"
+                    class="auth-input"
+                    id="full_name"
+                    name="full_name"
+                    placeholder="e.g. Rajesh Kumar"
+                    autocomplete="name"
+                    required
+                >
+            </div>
 
-                <form method="post" novalidate>
-                    {% csrf_token %}
-
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger k-alert d-flex align-items-center gap-2 py-2 px-3 small mb-3" role="alert">
-                            <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
-                            <div>{{ form.non_field_errors|striptags }}</div>
-                        </div>
-                    {% endif %}
-
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold text-dark mb-1" for="{{ field.id_for_label }}">
-                                {{ field.label }}
-                            </label>
-                            {% if field.field.widget.input_type == "password" %}
-                                <div class="position-relative">
-                                    {{ field }}
-                                    <button type="button" class="pw-toggle-btn" data-target="{{ field.id_for_label }}" aria-label="Show or hide password">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-                                </div>
-                            {% else %}
-                                {{ field }}
-                            {% endif %}
-
-                            {% if field.help_text %}
-                                <div class="form-text">{{ field.help_text }}</div>
-                            {% endif %}
-
-                            {% for error in field.errors %}
-                                <div class="text-danger small mt-1 d-flex align-items-center gap-1">
-                                    <i class="bi bi-exclamation-circle"></i> {{ error }}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endfor %}
-
-                    <button class="btn btn-k-primary w-100 py-2 mt-2 fs-6" type="submit">
-                        Create account <i class="bi bi-arrow-right-short"></i>
-                    </button>
-                </form>
-
-                <div class="text-center mt-4 pt-3 border-top">
-                    <p class="small text-secondary mb-0">
-                        Already registered?
-                        <a href="{% url 'login' %}" class="fw-bold text-decoration-none" style="color: var(--k-blue);">Log in</a>
-                    </p>
+            <!-- Mobile Number -->
+            <div class="mb-4">
+                <label class="form-label small fw-semibold text-dark mb-1" for="phone">
+                    Mobile number
+                </label>
+                <div class="phone-input-group">
+                    <span class="phone-prefix">+91</span>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        inputmode="numeric"
+                        maxlength="10"
+                        placeholder="98765 43210"
+                        autocomplete="tel-national"
+                        required
+                    >
                 </div>
             </div>
+
+            <button class="btn btn-k-primary btn-lg w-100 py-3 fs-6" type="submit">
+                Send Verification OTP <i class="bi bi-arrow-right-short ms-1"></i>
+            </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top">
+            <p class="small text-secondary mb-0">
+                Already have an account?
+                <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color: var(--k-blue);">
+                    Log in
+                </a>
+            </p>
         </div>
     </div>
 </section>
@@ -208,19 +227,11 @@
 
 {% block scripts %}
 <script>
-    document.querySelectorAll('.pw-toggle-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const input = document.getElementById(btn.dataset.target);
-            if (!input) return;
-            const icon = btn.querySelector('i');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('bi-eye', 'bi-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('bi-eye-slash', 'bi-eye');
-            }
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', () => {
+            phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
         });
-    });
+    }
 </script>
 {% endblock %}

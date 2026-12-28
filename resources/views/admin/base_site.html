@@ -1,0 +1,115 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Kaarigar Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --primary: #1e1b4b;          /* Deep indigo */
+    --secondary: #0f172a;        /* Dark slate */
+    --accent: #f59e0b;           /* Kaarigar amber */
+    --primary-fg: #f8fafc;
+    --header-color: #f59e0b;
+    --header-branding-color: #ffffff;
+    --header-bg: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+    --header-link-color: #e2e8f0;
+    --breadcrumbs-bg: #1e293b;
+    --breadcrumbs-fg: #94a3b8;
+    --breadcrumbs-link-fg: #fbbf24;
+    --link-fg: #4338ca;
+    --link-hover-color: #1e1b4b;
+    --button-bg: #1e1b4b;
+    --button-hover-bg: #312e81;
+    --default-button-bg: #f59e0b;
+    --default-button-hover-bg: #d97706;
+    --default-button-fg: #0f172a;
+    --selected-row: #fef3c7;
+  }
+
+  /* Header styling */
+  #header {
+    background: var(--header-bg);
+    color: var(--header-link-color);
+    padding: 14px 28px;
+    border-bottom: 3px solid #f59e0b;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+  }
+
+  #branding h1, #branding h1 a:link, #branding h1 a:visited {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .kaarigar-badge {
+    background: #f59e0b;
+    color: #0f172a;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  /* Module cards & tables */
+  .module {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .module caption, .module h2 {
+    background: #1e1b4b;
+    color: #f8fafc;
+    font-weight: 600;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Primary save/submit button */
+  .button.default, input[type="submit"].default, .submit-row input.default {
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 700;
+    border-radius: 6px;
+    border: none;
+    padding: 10px 18px;
+  }
+
+  .button.default:hover, input[type="submit"].default:hover, .submit-row input.default:hover {
+    background: #d97706;
+    color: #0f172a;
+  }
+
+  .button, input[type="submit"], input[type="button"], .submit-row input {
+    border-radius: 6px;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">
+    Kaarigar <span class="kaarigar-badge">Admin</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+  <a href="{% url 'admin_dashboard' %}" style="color:#ffffff; font-weight:600; margin-left:16px; text-decoration:none;">
+    Dashboard
+  </a>
+  <a href="{% url 'home' %}" style="color:#fbbf24; font-weight:600; margin-left:16px; text-decoration:none;">
+    ↗ View Live Site
+  </a>
+{% endblock %}

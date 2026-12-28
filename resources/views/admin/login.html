@@ -1,0 +1,106 @@
+{% extends "admin/login.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  body.login {
+    background: radial-gradient(circle at top right, #312e81 0%, #0f172a 55%, #020617 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+
+  body.login #container {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+    width: 100%;
+    max-width: 400px;
+    overflow: hidden;
+    margin: 24px;
+  }
+
+  body.login #header {
+    border-bottom: 2px solid #f59e0b;
+    text-align: center;
+    padding: 20px 24px;
+  }
+
+  body.login #branding {
+    float: none;
+    display: flex;
+    justify-content: center;
+  }
+
+  body.login #content {
+    padding: 28px 28px 24px;
+  }
+
+  body.login .form-row {
+    padding: 8px 0;
+    border: none;
+  }
+
+  body.login .form-row label {
+    color: #cbd5e1;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  body.login .form-row input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px;
+    color: #f8fafc;
+    font-size: 0.95rem;
+  }
+
+  body.login .form-row input:focus {
+    outline: none;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+  }
+
+  body.login .submit-row {
+    padding: 16px 0 0;
+    background: transparent;
+    border: none;
+    text-align: center;
+  }
+
+  body.login .submit-row input {
+    width: 100%;
+    padding: 11px;
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  body.login .submit-row input:hover {
+    background: #d97706;
+  }
+
+  body.login .errornote {
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+</style>
+{% endblock %}

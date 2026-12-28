@@ -11,7 +11,16 @@ from django.views.decorators.http import require_POST
 
 from .forms import BookingForm, LoginForm, RegistrationForm, ServiceForm, WorkerProfileForm
 from .models import Booking, Category, Favorite, Review, Service, User, WorkerProfile
+import uuid
+from django.contrib import messages
+from django.contrib.auth import login
+from django.shortcuts import redirect, render
+from .models import User, WorkerProfile
+from .otp import create_and_send_otp, normalize_phone, verify_otp_code
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import render
 
+from .models import Booking, Service, User, WorkerProfile
 
 def home(request):
     search = request.GET.get("search", "").strip()
@@ -349,3 +358,160 @@ def update_booking_status(request, booking_id):
         booking.save(update_fields=("status", "updated_at"))
         messages.success(request, "Booking status updated.")
     return redirect("dashboard")
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        phone = normalize_phone(request.POST.get("phone", ""))
+        if len(phone) < 10:
+            messages.error(request, "Please enter a valid 10-digit mobile number.")
+            return render(request, "auth/login.html")
+
+        user = User.objects.filter(phone=phone).first()
+        if not user:
+            messages.error(request, "No account found with this number. Please register first.")
+            return redirect("register")
+
+        if user.role == User.Role.ADMIN or user.is_superuser:
+            messages.error(request, "Admin accounts must sign in via /admin/.")
+            return redirect("/admin/")
+
+        ok, msg = create_and_send_otp(phone, purpose="login")
+        if not ok:
+            messages.error(request, msg)
+            return render(request, "auth/login.html")
+
+        request.session["otp_phone"] = phone
+        request.session["otp_purpose"] = "login"
+        request.session.pop("otp_reg_data", None)
+        messages.success(request, f"We sent a 6-digit code to {phone}.")
+        return redirect("verify_otp")
+
+    return render(request, "auth/login.html")
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        full_name = (request.POST.get("full_name") or "").strip()
+        phone = normalize_phone(request.POST.get("phone", ""))
+        role = request.POST.get("role", User.Role.CUSTOMER)
+
+        if not full_name:
+            messages.error(request, "Please enter your full name.")
+            return render(request, "auth/register.html")
+
+        if len(phone) < 10:
+            messages.error(request, "Please enter a valid 10-digit mobile number.")
+            return render(request, "auth/register.html")
+
+        if role not in (User.Role.CUSTOMER, User.Role.WORKER):
+            role = User.Role.CUSTOMER
+
+        if User.objects.filter(phone=phone).exists():
+            messages.error(request, "This mobile number is already registered. Please log in.")
+            return redirect("login")
+
+        ok, msg = create_and_send_otp(phone, purpose="register")
+        if not ok:
+            messages.error(request, msg)
+            return render(request, "auth/register.html")
+
+        request.session["otp_phone"] = phone
+        request.session["otp_purpose"] = "register"
+        request.session["otp_reg_data"] = {
+            "full_name": full_name,
+            "role": role,
+        }
+        messages.success(request, f"We sent a 6-digit verification code to {phone}.")
+        return redirect("verify_otp")
+
+    return render(request, "auth/register.html")
+
+
+def verify_otp_view(request):
+    phone = request.session.get("otp_phone")
+    purpose = request.session.get("otp_purpose", "login")
+    if not phone:
+        return redirect("login")
+
+    if request.method == "POST":
+        raw_code = (request.POST.get("otp") or "").strip()
+        ok, msg = verify_otp_code(phone, raw_code)
+        if not ok:
+            messages.error(request, msg)
+            return render(request, "auth/verify_otp.html", {"phone": phone, "purpose": purpose})
+
+        if purpose == "register":
+            reg = request.session.pop("otp_reg_data", {}) or {}
+            full_name = reg.get("full_name", "")
+            parts = full_name.split(" ", 1)
+            first_name = parts[0]
+            last_name = parts[1] if len(parts) > 1 else ""
+            role = reg.get("role", User.Role.CUSTOMER)
+
+            username = f"u_{phone.replace('+', '')}_{uuid.uuid4().hex[:4]}"
+            user = User(
+                username=username,
+                phone=phone,
+                first_name=first_name,
+                last_name=last_name,
+                role=role,
+                is_phone_verified=True,
+            )
+            user.set_unusable_password()
+            user.save()
+
+            if role == User.Role.WORKER:
+                WorkerProfile.objects.get_or_create(user=user, defaults={"mobile": phone})
+
+            messages.success(request, "Account created and phone verified!")
+        else:
+            user = User.objects.filter(phone=phone).first()
+            if not user:
+                messages.error(request, "Account not found. Please register.")
+                return redirect("register")
+            if not user.is_phone_verified:
+                user.is_phone_verified = True
+                user.save(update_fields=["is_phone_verified"])
+            messages.success(request, "Welcome back!")
+
+        request.session.pop("otp_phone", None)
+        request.session.pop("otp_purpose", None)
+        login(request, user)
+        return redirect("dashboard")
+
+    return render(request, "auth/verify_otp.html", {"phone": phone, "purpose": purpose})
+
+
+def resend_otp_view(request):
+    if request.method == "POST":
+        phone = request.session.get("otp_phone")
+        purpose = request.session.get("otp_purpose", "login")
+        if not phone:
+            return redirect("login")
+
+        ok, msg = create_and_send_otp(phone, purpose=purpose)
+        if ok:
+            messages.success(request, f"A new OTP has been sent to {phone}.")
+        else:
+            messages.error(request, msg)
+
+    return redirect("verify_otp")
+
+@staff_member_required
+def admin_dashboard(request):
+    context = {
+        "total_users": User.objects.count(),
+        "total_services": Service.objects.count(),
+        "total_bookings": Booking.objects.count(),
+        "pending_workers_count": WorkerProfile.objects.filter(is_verified=False).count(),
+        "pending_workers": WorkerProfile.objects.filter(is_verified=False).select_related("user")[:6],
+        "recent_bookings": Booking.objects.select_related("customer", "worker").order_by("-created_at")[:6],
+    }
+    return render(request, "admin/dashboard.html", context)

@@ -1,6 +1,5 @@
 import uuid
 from pathlib import Path
-
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -8,7 +7,8 @@ from django.db import models
 from django.core.files.storage import FileSystemStorage
 from django.utils.deconstruct import deconstructible
 from django.utils.text import slugify
-
+from django.contrib.auth.hashers import check_password, make_password
+from django.utils import timezone
 
 @deconstructible
 class PrivateDocumentStorage(FileSystemStorage):
@@ -23,9 +23,10 @@ class User(AbstractUser):
         WORKER = "worker", "Worker"
         CUSTOMER = "customer", "Customer"
 
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, null=True, blank=True)
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.CUSTOMER)
-    phone = models.CharField(max_length=30, blank=True)
+    phone = models.CharField(max_length=30, unique=True, null=True, blank=True)
+    is_phone_verified = models.BooleanField(default=False)
     city = models.CharField(max_length=100, blank=True)
     state = models.CharField(max_length=100, blank=True)
     address = models.TextField(blank=True)
@@ -161,3 +162,31 @@ class Favorite(models.Model):
 
     def __str__(self):
         return f"{self.customer} likes {self.worker}"
+
+
+
+# phone otp model
+class PhoneOTP(models.Model):
+    phone = models.CharField(max_length=30, db_index=True)
+    code_hash = models.CharField(max_length=128)
+    purpose = models.CharField(max_length=20, default="auth")  # "login" or "register"
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def set_code(self, raw_code: str):
+        self.code_hash = make_password(raw_code)
+
+    def verify_code(self, raw_code: str) -> bool:
+        return check_password(raw_code, self.code_hash)
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+    def __str__(self):
+        return f"OTP for {self.phone} ({'used' if self.is_used else 'active'})"
