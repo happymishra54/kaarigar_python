@@ -4,11 +4,11 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Avg, Q
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, request
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-
+from .models import Booking, LeadEnquiry, Service, User, WorkerProfile
 from .forms import BookingForm, LoginForm, RegistrationForm, ServiceForm, WorkerProfileForm
 from .models import Booking, Category, Favorite, Review, Service, User, WorkerProfile
 import uuid
@@ -19,58 +19,87 @@ from .models import User, WorkerProfile
 from .otp import create_and_send_otp, normalize_phone, verify_otp_code
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
-
+from django.db.models import Q
+from .models import Category, WorkerProfile, haversine_km
 from .models import Booking, Service, User, WorkerProfile
+import json
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from .models import Category, LeadEnquiry, WorkerProfile
+
 
 def home(request):
     search = request.GET.get("search", "").strip()
     city = request.GET.get("city", "").strip()
     state = request.GET.get("state", "").strip()
-    verified_profiles = WorkerProfile.objects.filter(
-        is_verified=True,
-        user__status=True,
-        user__role=User.Role.WORKER,
-    )
-    workers = WorkerProfile.objects.filter(
-        is_verified=True,
-        user__status=True,
-        user__role=User.Role.WORKER,
-    ).select_related("user").annotate(average_rating=Avg("user__reviews_received__rating"))
+
+    workers_qs = WorkerProfile.objects.select_related("user").filter(is_verified=True)
+
     if search:
-        workers = workers.filter(
-            Q(bio__icontains=search)
-            | Q(user__first_name__icontains=search)
+        workers_qs = workers_qs.filter(
+            Q(user__first_name__icontains=search)
             | Q(user__last_name__icontains=search)
+            | Q(user__username__icontains=search)
+            | Q(city__icontains=search)
+            | Q(state__icontains=search)
+            | Q(address__icontains=search)
+            | Q(bio__icontains=search)
             | Q(user__services__title__icontains=search)
             | Q(user__services__category__name__icontains=search)
         ).distinct()
+
     if city:
-        workers = workers.filter(Q(city__icontains=city) | Q(user__city__icontains=city))
+        workers_qs = workers_qs.filter(city__icontains=city)
+
     if state:
-        workers = workers.filter(Q(state__icontains=state) | Q(user__state__icontains=state))
-    workers = workers.order_by("-created_at")[:12]
+        workers_qs = workers_qs.filter(state__icontains=state)
+
+    workers = list(workers_qs)
+
+    # Distance sorting using Haversine formula when lat/lng are present
+    user_lat = request.GET.get("lat")
+    user_lng = request.GET.get("lng")
+    location_active = False
+
+    if user_lat and user_lng:
+        try:
+            u_lat = float(user_lat)
+            u_lng = float(user_lng)
+            location_active = True
+
+            for w in workers:
+                if w.latitude is not None and w.longitude is not None:
+                    w.distance_km = round(haversine_km(u_lat, u_lng, w.latitude, w.longitude), 1)
+                else:
+                    w.distance_km = None
+
+            workers.sort(key=lambda w: (w.distance_km is None, w.distance_km or 9999))
+        except ValueError:
+            location_active = False
+
+    services = Service.objects.select_related("category", "worker").filter(status=True)[:6]
+
     context = {
-        "categories": Category.objects.filter(status=True).order_by("name"),
-        "services": Service.objects.filter(status=True, worker__status=True).select_related(
-            "category", "worker"
-        ).filter(worker__worker_profile__is_verified=True).order_by("-created_at")[:6],
+        "categories": Category.objects.filter(status=True),
+        "services": services,
         "workers": workers,
-        "favorite_ids": set(
-            Favorite.objects.filter(customer=request.user).values_list("worker_id", flat=True)
-        ) if request.user.is_authenticated and request.user.role == User.Role.CUSTOMER else set(),
-        "verified_workers": verified_profiles.count(),
-        "total_bookings": Booking.objects.filter(status=Booking.Status.COMPLETED).count(),
-        "total_cities": verified_profiles.exclude(city="").values("city").distinct().count(),
-        "average_rating": verified_profiles.filter(
-            user__reviews_received__isnull=False
-        ).aggregate(value=Avg("user__reviews_received__rating"))["value"] or 0,
-        "reverse_geocode_url": settings.GEOCODER_REVERSE_URL,
         "search": search,
         "city": city,
         "state": state,
+        "location_active": location_active,
+        "user_lat": user_lat or "",
+        "user_lng": user_lng or "",
+        "verified_workers": WorkerProfile.objects.filter(is_verified=True).count(),
+        "total_cities": WorkerProfile.objects.filter(is_verified=True)
+        .exclude(city="")
+        .values("city")
+        .distinct()
+        .count(),
     }
     return render(request, "welcome.html", context)
-
 
 def service_detail(request, slug):
     service = get_object_or_404(
@@ -515,3 +544,192 @@ def admin_dashboard(request):
         "recent_bookings": Booking.objects.select_related("customer", "worker").order_by("-created_at")[:6],
     }
     return render(request, "admin/dashboard.html", context)
+
+
+# for non login users, redirect to login page
+@require_POST
+def reveal_contact(request, worker_id):
+    profile = get_object_or_404(
+        WorkerProfile.objects.select_related("user"),
+        pk=worker_id,
+        is_verified=True,
+    )
+
+    try:
+        payload = json.loads(request.body.decode("utf-8") or "{}")
+    except json.JSONDecodeError:
+        payload = {}
+
+    action = payload.get("action", "call")
+    if action not in ("call", "whatsapp"):
+        action = "call"
+
+    user_lat = payload.get("lat")
+    user_lng = payload.get("lng")
+
+    # 1. Fallback between User.phone and WorkerProfile.mobile
+    raw_phone = (profile.user.phone or profile.mobile or "").strip()
+    digits = re.sub(r"\D", "", raw_phone)
+
+    if not digits:
+        return JsonResponse(
+            {"ok": False, "error": "Phone number not added yet."},
+            status=404,
+        )
+
+    # 2. Format for Indian tel: and WhatsApp links
+    if len(digits) == 10:
+        tel_url = f"tel:+91{digits}"
+        wa_digits = f"91{digits}"
+    else:
+        tel_url = f"tel:+{digits}"
+        wa_digits = digits
+
+    # 3. Pre-filled WhatsApp message mentioning Kaarigar
+    worker_name = profile.user.first_name or profile.user.get_full_name() or "there"
+    city_part = f" in {profile.city}" if profile.city else ""
+    wa_message = (
+        f"Hi {worker_name}, I found your profile on Kaarigar{city_part} "
+        f"and need help with a service. Are you available?"
+    )
+    whatsapp_url = f"https://wa.me/{wa_digits}?text={quote(wa_message)}"
+
+    # 4. Log the enquiry (works for both logged-in and guest visitors)
+    LeadEnquiry.objects.create(
+        worker=profile,
+        action=action,
+        user=request.user if request.user.is_authenticated else None,
+        latitude=user_lat if user_lat is not None else None,
+        longitude=user_lng if user_lng is not None else None,
+    )
+
+    return JsonResponse(
+        {
+            "ok": True,
+            "phone": raw_phone,
+            "tel_url": tel_url,
+            "whatsapp_url": whatsapp_url,
+            "action": action,
+        }
+    )
+
+
+@staff_member_required
+def admin_dashboard(request):
+    context = {
+        "total_users": User.objects.count(),
+        "total_services": Service.objects.count(),
+        "total_bookings": Booking.objects.count(),
+        "total_enquiries": LeadEnquiry.objects.count(),
+        "pending_workers_count": WorkerProfile.objects.filter(is_verified=False).count(),
+        "pending_workers": WorkerProfile.objects.filter(is_verified=False).select_related("user")[:6],
+        "recent_bookings": Booking.objects.select_related("customer", "worker").order_by("-created_at")[:6],
+        "recent_enquiries": LeadEnquiry.objects.select_related("customer", "worker", "category").order_by("-created_at")[:6],
+    }
+    return render(request, "admin/dashboard.html", context)
+
+def workers_list(request):
+    search = request.GET.get("search", "").strip()
+    city = request.GET.get("city", "").strip()
+    state = request.GET.get("state", "").strip()
+
+    workers_qs = WorkerProfile.objects.select_related("user").filter(is_verified=True)
+
+    if search:
+        workers_qs = workers_qs.filter(
+            Q(user__first_name__icontains=search)
+            | Q(user__last_name__icontains=search)
+            | Q(user__username__icontains=search)
+            | Q(city__icontains=search)
+            | Q(state__icontains=search)
+            | Q(address__icontains=search)
+            | Q(bio__icontains=search)
+            | Q(user__services__title__icontains=search)
+            | Q(user__services__category__name__icontains=search)
+        ).distinct()
+
+    if city:
+        workers_qs = workers_qs.filter(city__icontains=city)
+
+    if state:
+        workers_qs = workers_qs.filter(state__icontains=state)
+
+    workers = list(workers_qs)
+
+    # Haversine distance sorting when lat/lng are provided
+    user_lat = request.GET.get("lat")
+    user_lng = request.GET.get("lng")
+    location_active = False
+
+    if user_lat and user_lng:
+        try:
+            u_lat = float(user_lat)
+            u_lng = float(user_lng)
+            location_active = True
+
+            for w in workers:
+                if w.latitude is not None and w.longitude is not None:
+                    w.distance_km = round(haversine_km(u_lat, u_lng, w.latitude, w.longitude), 1)
+                else:
+                    w.distance_km = None
+
+            workers.sort(key=lambda w: (w.distance_km is None, w.distance_km or 9999))
+        except ValueError:
+            location_active = False
+
+    context = {
+        "workers": workers,
+        "categories": Category.objects.filter(status=True),
+        "search": search,
+        "city": city,
+        "state": state,
+        "location_active": location_active,
+        "user_lat": user_lat or "",
+        "user_lng": user_lng or "",
+        "total_results": len(workers),
+    }
+    return render(request, "workers_list.html", context)
+
+# Privacy Policy view
+
+def privacy_policy(request):
+    return render(request, "privacy_policy.html")
+
+# terms and conditions view
+
+def terms(request):
+    return render(request, "terms.html")
+
+def about(request):
+    context = {
+        "verified_workers": WorkerProfile.objects.filter(is_verified=True).count(),
+        "total_categories": Category.objects.filter(status=True).count(),
+        "total_cities": WorkerProfile.objects.filter(is_verified=True)
+        .exclude(city="")
+        .values("city")
+        .distinct()
+        .count(),
+    }
+    return render(request, "about.html", context)
+
+#  Contact form view
+
+def contact(request):
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        topic = request.POST.get("topic", "General Enquiry").strip()
+        message_text = request.POST.get("message", "").strip()
+
+        if name and message_text:
+            # Optional: print to console during dev testing (or save to DB/email later)
+            print(f"[KAARIGAR CONTACT] {name} ({phone}) | {topic}: {message_text}")
+            messages.success(
+                request,
+                "Thank you for reaching out! We have received your message and will get back to you soon.",
+            )
+            return redirect("contact")
+        else:
+            messages.error(request, "Please enter your name and message.")
+
+    return render(request, "contact.html")

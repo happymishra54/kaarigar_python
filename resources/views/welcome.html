@@ -4,13 +4,13 @@
 {% block extra_head %}
 <style>
     .hero-modern {
-        background: radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.35), transparent 45%),
-                    radial-gradient(circle at 10% 80%, rgba(245, 158, 11, 0.18), transparent 40%),
-                    linear-gradient(125deg, #0b1933 0%, #0f2447 52%, #1a3f7e 100%);
+        background: radial-gradient(circle at 82% 18%, rgba(37, 99, 235, 0.38), transparent 46%),
+                    radial-gradient(circle at 8% 82%, rgba(245, 158, 11, 0.22), transparent 42%),
+                    linear-gradient(128deg, #09152b 0%, #0f2447 54%, #1a3f7e 100%);
         color: #fff;
         position: relative;
         overflow: hidden;
-        padding: 4.5rem 0 5rem;
+        padding: 4.5rem 0 6.5rem;
     }
 
     .hero-badge {
@@ -19,19 +19,20 @@
         gap: 0.45rem;
         background: rgba(245, 158, 11, 0.16);
         color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-        font-size: 0.78rem;
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        font-size: 0.76rem;
         font-weight: 700;
-        letter-spacing: 0.06em;
-        padding: 0.45rem 0.9rem;
+        letter-spacing: 0.07em;
+        padding: 0.45rem 0.95rem;
         border-radius: 999px;
     }
 
     .hero-search-box {
         background: #fff;
-        border-radius: 1rem;
-        padding: 0.5rem;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        border-radius: 1.1rem;
+        padding: 0.55rem;
+        box-shadow: 0 24px 55px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .hero-search-box .form-control {
@@ -52,13 +53,59 @@
             border-left: 0;
             border-top: 1px solid #e2e8f0;
         }
+        .hero-modern {
+            padding: 3.5rem 0 5.5rem;
+        }
+    }
+
+    .quick-search-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.32rem 0.8rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #f8fafc;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+
+    .quick-search-pill:hover {
+        background: var(--k-amber);
+        border-color: var(--k-amber);
+        color: #0f172a;
+        transform: translateY(-1px);
+    }
+
+    .floating-stats-card {
+        background: #fff;
+        border: 1px solid var(--k-border);
+        border-radius: 1.25rem;
+        padding: 1.5rem 1.25rem;
+        box-shadow: 0 18px 40px rgba(15, 36, 71, 0.1);
+        margin-top: -3.25rem;
+        position: relative;
+        z-index: 3;
+    }
+
+    .stat-divider {
+        border-right: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 991.98px) {
+        .stat-divider {
+            border-right: 0;
+        }
     }
 
     .cat-card {
-        border-radius: 1rem;
+        border-radius: 1.1rem;
         border: 1px solid var(--k-border);
         background: #fff;
-        padding: 1.25rem 0.9rem;
+        padding: 1.35rem 0.9rem;
         text-align: center;
         text-decoration: none;
         color: var(--k-text);
@@ -70,27 +117,28 @@
     }
 
     .cat-card:hover {
-        transform: translateY(-5px);
+        transform: translateY(-6px);
         border-color: var(--k-amber);
-        box-shadow: 0 12px 28px rgba(15, 36, 71, 0.08);
+        box-shadow: 0 14px 30px rgba(15, 36, 71, 0.09);
         color: var(--k-navy);
     }
 
     .cat-icon-circle {
-        width: 68px;
-        height: 68px;
-        border-radius: 50%;
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
         background: #f1f5f9;
         display: flex;
         align-items: center;
         justify-content: center;
         margin-bottom: 0.85rem;
         overflow: hidden;
-        transition: background-color 0.2s ease;
+        transition: all 0.22s ease;
     }
 
     .cat-card:hover .cat-icon-circle {
-        background: rgba(245, 158, 11, 0.14);
+        background: rgba(245, 158, 11, 0.16);
+        transform: scale(1.06);
     }
 
     .service-img-wrap {
@@ -98,7 +146,7 @@
         overflow: hidden;
         border-top-left-radius: calc(var(--k-radius) - 1px);
         border-top-right-radius: calc(var(--k-radius) - 1px);
-        height: 195px;
+        height: 200px;
         background: #e2e8f0;
     }
 
@@ -117,13 +165,13 @@
         position: absolute;
         top: 12px;
         left: 12px;
-        background: rgba(15, 36, 71, 0.85);
+        background: rgba(11, 25, 51, 0.86);
         backdrop-filter: blur(6px);
         color: #fff;
         font-size: 0.72rem;
         font-weight: 700;
         letter-spacing: 0.04em;
-        padding: 0.32rem 0.7rem;
+        padding: 0.34rem 0.75rem;
         border-radius: 999px;
     }
 
@@ -133,47 +181,53 @@
         object-fit: cover;
         border-radius: 50%;
         border: 3px solid #fff;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
     }
 
     .section-eyebrow {
         color: var(--k-blue);
-        font-weight: 700;
-        font-size: 0.78rem;
-        letter-spacing: 0.08em;
+        font-weight: 800;
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.3rem;
     }
 
     .step-card {
         background: #fff;
         border: 1px solid var(--k-border);
-        border-radius: 1rem;
-        padding: 1.75rem;
+        border-radius: 1.15rem;
+        padding: 1.85rem;
         height: 100%;
-        position: relative;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .step-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--k-shadow-md);
     }
 
     .step-num {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: rgba(37, 99, 235, 0.1);
-        color: var(--k-blue);
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(245, 158, 11, 0.18));
+        color: var(--k-navy);
         font-weight: 800;
-        font-size: 1.1rem;
+        font-size: 1.15rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 1rem;
+        margin-bottom: 1.1rem;
     }
 
-    .stats-strip {
-        background: linear-gradient(125deg, #0b1933 0%, #0f2447 100%);
+    .pro-cta-banner {
+        background: radial-gradient(circle at 90% 20%, rgba(245, 158, 11, 0.25), transparent 40%),
+                    linear-gradient(125deg, #0b1933 0%, #0f2447 60%, #1a3f7e 100%);
         color: #fff;
-        border-radius: 1.25rem;
-        padding: 2.5rem 1.5rem;
-        box-shadow: 0 18px 40px rgba(15, 36, 71, 0.18);
+        border-radius: 1.35rem;
+        padding: 2.75rem 2.25rem;
+        box-shadow: 0 20px 45px rgba(15, 36, 71, 0.18);
     }
 </style>
 <link rel="stylesheet" href="{% static 'css/home/homepage.css' %}">
@@ -186,17 +240,17 @@
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
                 <span class="hero-badge mb-3">
-                    <i class="bi bi-patch-check-fill"></i> YOUR LOCAL HOME-SERVICE PLATFORM
+                    <i class="bi bi-patch-check-fill"></i> HYPER-LOCAL SERVICE DIRECTORY
                 </span>
                 <h1 class="display-4 fw-extrabold lh-sm mb-3 hero-title">
-                    Find the right <span class="text-warning">kaarigar</span> for every job.
+                    Find the right <span class="text-warning">kaarigar</span> near you in seconds.
                 </h1>
-                <p class="lead text-white-50 mb-4" style="max-width: 540px;">
-                    Book skilled, verified professionals for repairs, maintenance, and everyday home services—fast, transparent, and hassle-free.
+                <p class="lead text-white-50 mb-4" style="max-width: 550px;">
+                    Search skilled, verified plumbers, electricians, carpenters, and more. Call or WhatsApp directly—no mandatory login, no middleman fees.
                 </p>
 
                 <!-- Search Bar -->
-                <form class="hero-search-box" method="get" action="{% url 'home' %}" role="search" aria-label="Find a home-service professional">
+                <form class="hero-search-box" method="get" action="{% url 'workers_list' %}" role="search" aria-label="Find a home-service professional">
                     <div class="row g-2 align-items-center">
                         <div class="col-md-5 d-flex align-items-center px-3">
                             <i class="bi bi-search text-secondary me-2"></i>
@@ -212,18 +266,29 @@
                             <label class="visually-hidden" for="state">State</label>
                             <input id="state" class="form-control" name="state" value="{{ state }}" placeholder="State" autocomplete="address-level1">
                         </div>
+                        {% if location_active %}
+                            <input type="hidden" name="lat" value="{{ user_lat }}">
+                            <input type="hidden" name="lng" value="{{ user_lng }}">
+                        {% endif %}
                         <div class="col-md-2 d-grid">
                             <button class="btn btn-k-amber py-2 fw-bold" type="submit">Search</button>
                         </div>
                     </div>
                 </form>
 
-                <div class="location-lookup mt-3">
-                    <button id="detect-location" class="location-detect-button" type="button" aria-describedby="location-privacy" data-reverse-geocode-url="{{ reverse_geocode_url }}">
+                <!-- Location Detect + Quick Search Chips -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <button id="detect-location" class="location-detect-button" type="button" aria-describedby="location-privacy">
                         <i class="bi bi-crosshair" aria-hidden="true"></i>
                         <span class="location-button-label">Use my location</span>
                     </button>
                     <span id="location-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
+
+                    <span class="text-white-50 small ms-md-2 me-1">Popular:</span>
+                    <a href="{% url 'workers_list' %}?search=Plumber" class="quick-search-pill">Plumber</a>
+                    <a href="{% url 'workers_list' %}?search=Electrician" class="quick-search-pill">Electrician</a>
+                    <a href="{% url 'workers_list' %}?search=Carpenter" class="quick-search-pill">Carpenter</a>
+                    <a href="{% url 'workers_list' %}?search=AC+Repair" class="quick-search-pill">AC Repair</a>
                 </div>
                 <p id="location-privacy" class="visually-hidden">
                     After you allow browser location access, your coordinates are sent to OpenStreetMap for a one-time city lookup. You can edit either field.
@@ -231,47 +296,72 @@
 
                 <!-- Trust Row -->
                 <div class="d-flex flex-wrap gap-4 mt-4 small text-white-50">
-                    <span><i class="bi bi-shield-fill-check text-warning me-1"></i> Background-checked pros</span>
-                    <span><i class="bi bi-currency-rupee text-warning me-1"></i> Upfront pricing</span>
-                    <span><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick local booking</span>
+                    <span><i class="bi bi-telephone-fill text-warning me-1"></i> Direct Call &amp; WhatsApp</span>
+                    <span><i class="bi bi-shield-fill-check text-warning me-1"></i> Verified local pros</span>
+                    <span><i class="bi bi-geo-alt-fill text-warning me-1"></i> Sorted by nearest distance</span>
                 </div>
             </div>
 
             <div class="col-lg-5 text-center">
-                    <div class="hero-tools-scene" role="img" aria-label="Illustration of a home-service toolbox with a wrench, hammer, screwdriver, and painting tools">
-                        <div class="tool-scene-orbit tool-scene-orbit-outer" aria-hidden="true"></div>
-                        <div class="tool-scene-orbit tool-scene-orbit-inner" aria-hidden="true"></div>
-                        <div class="toolbox-illustration" aria-hidden="true">
-                            <div class="toolbox-handle"></div>
-                            <div class="toolbox-lid"></div>
-                            <div class="toolbox-body">
-                                <span class="toolbox-emblem"><i class="bi bi-tools"></i></span>
-                                <span class="toolbox-wordmark">KAARIGAR</span>
-                                <span class="toolbox-caption">HOME REPAIR KIT</span>
-                            </div>
-                            <div class="toolbox-drawers">
-                                <span class="toolbox-drawer"><i class="bi bi-wrench-adjustable"></i></span>
-                                <span class="toolbox-drawer"><i class="bi bi-hammer"></i></span>
-                                <span class="toolbox-drawer"><i class="bi bi-screwdriver"></i></span>
-                            </div>
+                <div class="hero-tools-scene" role="img" aria-label="Illustration of a home-service toolbox with a wrench, hammer, screwdriver, and painting tools">
+                    <div class="tool-scene-orbit tool-scene-orbit-outer" aria-hidden="true"></div>
+                    <div class="tool-scene-orbit tool-scene-orbit-inner" aria-hidden="true"></div>
+                    <div class="toolbox-illustration" aria-hidden="true">
+                        <div class="toolbox-handle"></div>
+                        <div class="toolbox-lid"></div>
+                        <div class="toolbox-body">
+                            <span class="toolbox-emblem"><i class="bi bi-tools"></i></span>
+                            <span class="toolbox-wordmark">KAARIGAR</span>
+                            <span class="toolbox-caption">HOME REPAIR KIT</span>
                         </div>
-                        <span class="tool-service-chip tool-service-chip-plumbing" aria-hidden="true">
-                            <i class="bi bi-wrench-adjustable"></i><span>PLUMBING</span>
-                        </span>
-                        <span class="tool-service-chip tool-service-chip-electrical" aria-hidden="true">
-                            <i class="bi bi-lightning-charge-fill"></i><span>ELECTRICAL</span>
-                        </span>
-                        <span class="tool-service-chip tool-service-chip-carpentry" aria-hidden="true">
-                            <i class="bi bi-hammer"></i><span>CARPENTRY</span>
-                        </span>
-                        <span class="tool-service-chip tool-service-chip-painting" aria-hidden="true">
-                            <i class="bi bi-brush-fill"></i><span>PAINTING</span>
-                        </span>
-                        <span class="tool-scene-spark tool-scene-spark-one" aria-hidden="true"></span>
-                        <span class="tool-scene-spark tool-scene-spark-two" aria-hidden="true"></span>
-                        <span class="tool-scene-spark tool-scene-spark-three" aria-hidden="true"></span>
+                        <div class="toolbox-drawers">
+                            <span class="toolbox-drawer"><i class="bi bi-wrench-adjustable"></i></span>
+                            <span class="toolbox-drawer"><i class="bi bi-hammer"></i></span>
+                            <span class="toolbox-drawer"><i class="bi bi-screwdriver"></i></span>
+                        </div>
                     </div>
+                    <span class="tool-service-chip tool-service-chip-plumbing" aria-hidden="true">
+                        <i class="bi bi-wrench-adjustable"></i><span>PLUMBING</span>
+                    </span>
+                    <span class="tool-service-chip tool-service-chip-electrical" aria-hidden="true">
+                        <i class="bi bi-lightning-charge-fill"></i><span>ELECTRICAL</span>
+                    </span>
+                    <span class="tool-service-chip tool-service-chip-carpentry" aria-hidden="true">
+                        <i class="bi bi-hammer"></i><span>CARPENTRY</span>
+                    </span>
+                    <span class="tool-service-chip tool-service-chip-painting" aria-hidden="true">
+                        <i class="bi bi-brush-fill"></i><span>PAINTING</span>
+                    </span>
+                    <span class="tool-scene-spark tool-scene-spark-one" aria-hidden="true"></span>
+                    <span class="tool-scene-spark tool-scene-spark-two" aria-hidden="true"></span>
+                    <span class="tool-scene-spark tool-scene-spark-three" aria-hidden="true"></span>
                 </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FLOATING LIVE STATS BAR -->
+<section class="container">
+    <div class="floating-stats-card">
+        <div class="row text-center g-3 align-items-center">
+            <div class="col-6 col-lg-3 stat-divider">
+                <div class="h2 fw-extrabold mb-0" style="color: var(--k-navy);">{{ verified_workers|default:0 }}</div>
+                <div class="small text-secondary fw-semibold">Verified Kaarigars</div>
+            </div>
+            <div class="col-6 col-lg-3 stat-divider">
+                <div class="h2 fw-extrabold mb-0" style="color: var(--k-navy);">{{ total_cities|default:1 }}</div>
+                <div class="small text-secondary fw-semibold">Cities Covered</div>
+            </div>
+            <div class="col-6 col-lg-3 stat-divider">
+                <div class="h2 fw-extrabold mb-0" style="color: var(--k-navy);">{{ total_bookings|default:0 }}</div>
+                <div class="small text-secondary fw-semibold">Bookings Completed</div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="h2 fw-extrabold mb-0 text-warning">
+                    {% if average_rating %}{{ average_rating|floatformat:1 }} <i class="bi bi-star-fill fs-5"></i>{% else %}4.8 <i class="bi bi-star-fill fs-5"></i>{% endif %}
+                </div>
+                <div class="small text-secondary fw-semibold">Average Rating</div>
             </div>
         </div>
     </div>
@@ -282,17 +372,17 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
         <div>
             <p class="section-eyebrow">What do you need?</p>
-            <h2 class="fw-bold mb-0">Popular categories</h2>
+            <h2 class="fw-bold mb-0" style="color: var(--k-navy);">Popular categories</h2>
         </div>
-        <a href="#services" class="text-decoration-none fw-semibold small" style="color: var(--k-blue);">
-            Browse all services <i class="bi bi-arrow-right"></i>
+        <a href="{% url 'workers_list' %}" class="text-decoration-none fw-semibold small" style="color: var(--k-blue);">
+            View all kaarigars <i class="bi bi-arrow-right"></i>
         </a>
     </div>
 
     <div class="row g-3">
         {% for category in categories %}
         <div class="col-6 col-md-4 col-lg-2">
-            <a class="cat-card" href="{% url 'home' %}?search={{ category.name|urlencode }}#workers">
+            <a class="cat-card" href="{% url 'workers_list' %}?search={{ category.name|urlencode }}{% if location_active %}&lat={{ user_lat }}&lng={{ user_lng }}{% endif %}">
                 <div class="cat-icon-circle">
                     {% if category.icon %}
                         <img src="{% static category.icon %}" alt="" width="46" height="46" loading="lazy" decoding="async" style="object-fit: contain;">
@@ -318,8 +408,8 @@
     <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
             <div>
-                <p class="section-eyebrow">Get started</p>
-                <h2 class="fw-bold mb-0">Featured services</h2>
+                <p class="section-eyebrow">Popular jobs</p>
+                <h2 class="fw-bold mb-0" style="color: var(--k-navy);">Featured services</h2>
             </div>
         </div>
 
@@ -366,17 +456,13 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
         <div>
             <p class="section-eyebrow">
-                {% if search or city or state %}Search results{% else %}Trusted professionals{% endif %}
+                {% if location_active %}Nearest first{% else %}Trusted professionals{% endif %}
             </p>
-            <h2 class="fw-bold mb-0">
-                {% if search or city or state %}Matching workers{% else %}Verified workers near you{% endif %}
-            </h2>
+            <h2 class="fw-bold mb-0" style="color: var(--k-navy);">Verified workers near you</h2>
         </div>
-        {% if search or city or state %}
-            <a href="{% url 'home' %}#workers" class="btn btn-outline-secondary btn-sm rounded-3">
-                <i class="bi bi-x-circle me-1"></i> Clear filters
-            </a>
-        {% endif %}
+        <a href="{% url 'workers_list' %}{% if location_active %}?lat={{ user_lat }}&lng={{ user_lng }}{% endif %}" class="btn btn-outline-primary btn-sm rounded-3 fw-semibold">
+            See all workers <i class="bi bi-arrow-right ms-1"></i>
+        </a>
     </div>
 
     <div class="row g-4">
@@ -408,24 +494,53 @@
                     {{ profile.bio|default:"Skilled local home-service professional."|truncatewords:20 }}
                 </p>
 
-                <div class="small text-secondary mb-3">
-                    <i class="bi bi-geo-alt-fill text-primary me-1"></i>
-                    {{ profile.city|default:"Local Area" }}{% if profile.state %}, {{ profile.state }}{% endif %}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small text-secondary mb-3">
+                    <span>
+                        <i class="bi bi-geo-alt-fill text-primary me-1"></i>
+                        {{ profile.city|default:"Local Area" }}{% if profile.state %}, {{ profile.state }}{% endif %}
+                    </span>
+                    {% if profile.distance_km is not None %}
+                        <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-semibold px-2 py-1">
+                            <i class="bi bi-crosshair me-1"></i>~{{ profile.distance_km }} km away
+                        </span>
+                    {% endif %}
                 </div>
 
-                <div class="d-flex gap-2 pt-3 border-top">
-                    <a class="btn btn-k-primary btn-sm flex-grow-1" href="{% url 'worker_detail' profile.pk %}">
-                        View profile
-                    </a>
-                    {% if user.is_authenticated and user.role == "customer" %}
-                    <form method="post" action="{% url 'toggle_favorite' profile.user_id %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <button class="btn {% if profile.user_id in favorite_ids %}btn-danger{% else %}btn-outline-secondary{% endif %} btn-sm px-3 rounded-3" type="submit" title="{% if profile.user_id in favorite_ids %}Remove from saved{% else %}Save worker{% endif %}" aria-label="{% if profile.user_id in favorite_ids %}Remove from saved{% else %}Save worker{% endif %}">
-                            <i class="bi {% if profile.user_id in favorite_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                <div class="pt-3 border-top">
+                    <div class="d-flex gap-2 mb-2">
+                        <button
+                            type="button"
+                            class="btn btn-sm fw-bold flex-grow-1 k-reveal-btn"
+                            data-worker-id="{{ profile.pk }}"
+                            data-action="call"
+                            style="background: #f59e0b; color: #0f172a;">
+                            <i class="bi bi-telephone-fill me-1"></i> Call Now
                         </button>
-                    </form>
-                    {% endif %}
+                        <button
+                            type="button"
+                            class="btn btn-success btn-sm fw-bold flex-grow-1 k-reveal-btn"
+                            data-worker-id="{{ profile.pk }}"
+                            data-action="whatsapp">
+                            <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                        </button>
+                    </div>
+
+                    <div id="contact-{{ profile.pk }}" class="small fw-bold text-center mb-2" style="color: var(--k-navy); min-height: 18px;"></div>
+
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-secondary btn-sm flex-grow-1" href="{% url 'worker_detail' profile.pk %}">
+                            View profile
+                        </a>
+                        {% if user.is_authenticated and user.role == "customer" %}
+                        <form method="post" action="{% url 'toggle_favorite' profile.user_id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn {% if profile.user_id in favorite_ids %}btn-danger{% else %}btn-outline-secondary{% endif %} btn-sm px-3 rounded-3" type="submit" title="{% if profile.user_id in favorite_ids %}Remove from saved{% else %}Save worker{% endif %}" aria-label="{% if profile.user_id in favorite_ids %}Remove from saved{% else %}Save worker{% endif %}">
+                                <i class="bi {% if profile.user_id in favorite_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
                 </div>
             </article>
         </div>
@@ -433,8 +548,8 @@
         <div class="col-12">
             <div class="alert alert-light border rounded-4 p-4 text-center">
                 <i class="bi bi-search fs-3 text-secondary d-block mb-2"></i>
-                <p class="mb-2 fw-semibold">No verified workers matched your search.</p>
-                <a href="{% url 'home' %}" class="btn btn-outline-primary btn-sm">View all workers</a>
+                <p class="mb-2 fw-semibold">No verified workers found yet.</p>
+                <a href="{% url 'workers_list' %}" class="btn btn-outline-primary btn-sm">Browse directory</a>
             </div>
         </div>
         {% endfor %}
@@ -445,28 +560,28 @@
 <section class="container pb-5">
     <div class="text-center mb-4">
         <p class="section-eyebrow">Simple process</p>
-        <h2 class="fw-bold">How Kaarigar works</h2>
+        <h2 class="fw-bold" style="color: var(--k-navy);">How Kaarigar works</h2>
     </div>
     <div class="row g-4">
         <div class="col-md-4">
             <div class="step-card">
                 <span class="step-num">1</span>
-                <h3 class="h5 fw-bold">Search a service</h3>
-                <p class="text-secondary small mb-0">Browse categories or search by skill, city, and state to find verified pros near you.</p>
+                <h3 class="h5 fw-bold" style="color: var(--k-navy);">Search nearby</h3>
+                <p class="text-secondary small mb-0">Pick a category or tap "Use my location" to see verified local kaarigars sorted by distance.</p>
             </div>
         </div>
         <div class="col-md-4">
             <div class="step-card">
                 <span class="step-num">2</span>
-                <h3 class="h5 fw-bold">Book with confidence</h3>
-                <p class="text-secondary small mb-0">Compare profiles, upfront pricing, and real ratings before scheduling your booking.</p>
+                <h3 class="h5 fw-bold" style="color: var(--k-navy);">Call or WhatsApp directly</h3>
+                <p class="text-secondary small mb-0">Reveal the worker's phone number instantly—no forced sign-up or waiting for callbacks.</p>
             </div>
         </div>
         <div class="col-md-4">
             <div class="step-card">
                 <span class="step-num">3</span>
-                <h3 class="h5 fw-bold">Get the job done</h3>
-                <p class="text-secondary small mb-0">Your Kaarigar arrives on time, completes the work, and you can leave a review.</p>
+                <h3 class="h5 fw-bold" style="color: var(--k-navy);">Confirm &amp; get it done</h3>
+                <p class="text-secondary small mb-0">Agree on timing and pricing directly with the professional and get your job finished fast.</p>
             </div>
         </div>
     </div>
@@ -478,19 +593,19 @@
         <div class="row g-5 align-items-start">
             <div class="col-lg-4">
                 <p class="section-eyebrow">Good to know</p>
-                <h2 id="faq-title" class="fw-bold mb-3">Your questions, answered.</h2>
-                <p class="text-secondary mb-0">A few quick details to help you book with confidence.</p>
+                <h2 id="faq-title" class="fw-bold mb-3" style="color: var(--k-navy);">Your questions, answered.</h2>
+                <p class="text-secondary mb-0">Quick details on how Kaarigar connects you with local workers.</p>
             </div>
             <div class="col-lg-8">
                 <div class="accordion faq-accordion" id="homeFaq">
                     <div class="accordion-item">
                         <h3 class="accordion-header" id="faq-booking-heading">
                             <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq-booking" aria-expanded="true" aria-controls="faq-booking">
-                                How do I book a service?
+                                Do I need an account to contact a worker?
                             </button>
                         </h3>
                         <div id="faq-booking" class="accordion-collapse collapse show" aria-labelledby="faq-booking-heading" data-bs-parent="#homeFaq">
-                            <div class="accordion-body">Choose a service, select a date and time, and share the service address. Sign in as a customer to submit your booking and follow it from your dashboard.</div>
+                            <div class="accordion-body">No. You can search, sort by nearest distance, and click Call Now or WhatsApp directly on any worker card without logging in.</div>
                         </div>
                     </div>
                     <div class="accordion-item">
@@ -500,17 +615,17 @@
                             </button>
                         </h3>
                         <div id="faq-verification" class="accordion-collapse collapse" aria-labelledby="faq-verification-heading" data-bs-parent="#homeFaq">
-                            <div class="accordion-body">Worker profiles are reviewed before they are marked verified and shown in the marketplace. Look for the verified badge on a profile.</div>
+                            <div class="accordion-body">Profiles are reviewed before receiving the Verified badge. Private verification documents are stored securely and never shown publicly.</div>
                         </div>
                     </div>
                     <div class="accordion-item">
                         <h3 class="accordion-header" id="faq-pricing-heading">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-pricing" aria-expanded="false" aria-controls="faq-pricing">
-                                Can I see the price before I book?
+                                How do pricing and payments work?
                             </button>
                         </h3>
                         <div id="faq-pricing" class="accordion-collapse collapse" aria-labelledby="faq-pricing-heading" data-bs-parent="#homeFaq">
-                            <div class="accordion-body">Each service listing shows its starting price. The amount shown on the listing is used when you submit a booking.</div>
+                            <div class="accordion-body">Starting prices listed on profiles are indicative. You confirm the final quote, materials, and payment directly with the worker.</div>
                         </div>
                     </div>
                 </div>
@@ -519,45 +634,146 @@
     </div>
 </section>
 
-<!-- PROFESSIONAL SIGN-UP -->
-<section class="container pb-5">
-    <div class="pro-cta d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
-        <div>
-            <p class="section-eyebrow mb-2">For skilled professionals</p>
-            <h2 class="h3 fw-bold mb-2">Bring your skills to more homes.</h2>
-            <p class="mb-0 text-secondary">Create a Kaarigar profile and share the services you offer.</p>
-        </div>
-        <a class="btn btn-k-primary px-4 py-3 flex-shrink-0" href="{% url 'register' %}">
-            Join as a professional <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-        </a>
-    </div>
-</section>
-
-<!-- STATS STRIP -->
+<!-- PROFESSIONAL SIGN-UP CTA -->
 <section class="container pb-4">
-    <div class="stats-strip">
-        <div class="row text-center g-4">
-            <div class="col-6 col-lg-3">
-                <div class="display-6 fw-bold text-warning">{{ verified_workers }}</div>
-                <div class="small text-white-50 fw-semibold mt-1">Verified workers</div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="display-6 fw-bold">{{ total_bookings }}</div>
-                <div class="small text-white-50 fw-semibold mt-1">Bookings completed</div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="display-6 fw-bold">{{ total_cities }}</div>
-                <div class="small text-white-50 fw-semibold mt-1">Cities served</div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="display-6 fw-bold text-warning">{% if average_rating %}{{ average_rating|floatformat:1 }}{% else %}&mdash;{% endif %}</div>
-                <div class="small text-white-50 fw-semibold mt-1">Average rating</div>
-            </div>
+    <div class="pro-cta-banner d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+        <div>
+            <span class="badge rounded-pill px-3 py-2 mb-2 fw-bold" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">FOR SKILLED PROFESSIONALS</span>
+            <h2 class="h3 fw-bold mb-2">Bring your skills to more homes.</h2>
+            <p class="mb-0 text-white-50">List your Kaarigar profile for free and receive direct calls and WhatsApp enquiries from customers nearby.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+            <!-- <a class="btn btn-k-amber px-4 py-3 fw-bold" href="{% url 'register' %}">
+                Join as a Kaarigar <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a> -->
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+    <a class="btn btn-k-amber px-4 py-3 fw-bold"
+       href="https://wa.me/918558008825?text=Hi%20Kaarigar%20team%2C%20I%20would%20like%20to%20list%20my%20profile."
+       target="_blank"
+       rel="noopener noreferrer">
+        <i class="bi bi-whatsapp me-1"></i> List Your Skills Free
+    </a>
+    <a class="btn btn-outline-light px-4 py-3 fw-semibold" href="{% url 'workers_list' %}">
+        Browse Kaarigars
+    </a>
+</div>
+            <a class="btn btn-outline-light px-4 py-3 fw-semibold" href="https://wa.me/918558008825?text=Hi%20Kaarigar%20team%2C%20I%20would%20like%20to%20list%20my%20profile." target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-whatsapp me-1"></i> List via WhatsApp
+            </a>
         </div>
     </div>
 </section>
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/home-location.js' %}" defer></script>
+<script>
+  // Geolocation + OpenStreetMap City/State Auto-Fill
+  const detectBtn = document.getElementById("detect-location");
+  const statusEl = document.getElementById("location-status");
+  const cityInput = document.getElementById("city");
+  const stateInput = document.getElementById("state");
+
+  if (detectBtn) {
+    detectBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+      }
+
+      const labelEl = detectBtn.querySelector(".location-button-label");
+      const resetBtn = () => {
+        detectBtn.disabled = false;
+        if (labelEl) labelEl.textContent = "Use my location";
+      };
+
+      detectBtn.disabled = true;
+      if (labelEl) labelEl.textContent = "Locating...";
+      if (statusEl) statusEl.textContent = "Detecting your location...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          let city = "";
+          let state = "";
+
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+              { headers: { Accept: "application/json" } }
+            );
+            if (res.ok) {
+              const data = await res.json();
+              const addr = data.address || {};
+              city = addr.city || addr.town || addr.village || addr.suburb || addr.county || "";
+              state = addr.state || "";
+            }
+          } catch (e) {
+            // Proceed with lat/lng distance sorting if reverse geocoding fails
+          }
+
+          if (cityInput && city) cityInput.value = city;
+          if (stateInput && state) stateInput.value = state;
+
+          const params = new URLSearchParams(window.location.search);
+          params.set("lat", lat);
+          params.set("lng", lng);
+          if (city) params.set("city", city);
+          if (state) params.set("state", state);
+
+          resetBtn();
+          window.location.href = `${window.location.pathname}?${params.toString()}#workers`;
+        },
+        (err) => {
+          resetBtn();
+          if (err.code === err.PERMISSION_DENIED) {
+            alert("Location permission was denied. Please allow location access and try again.");
+          } else {
+            alert("Could not get your location right now. You can also type your city manually.");
+          }
+        },
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+      );
+    });
+  }
+
+  // Call Now & WhatsApp lead tracking
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    return match ? decodeURIComponent(match[2]) : "";
+  }
+
+  document.querySelectorAll(".k-reveal-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const workerId = btn.dataset.workerId;
+      const action = btn.dataset.action;
+      const resultEl = document.getElementById(`contact-${workerId}`);
+      const params = new URLSearchParams(window.location.search);
+
+      const res = await fetch(`/api/lead/reveal/${workerId}/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken"),
+        },
+        body: JSON.stringify({
+          action,
+          lat: params.get("lat") ? parseFloat(params.get("lat")) : null,
+          lng: params.get("lng") ? parseFloat(params.get("lng")) : null,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.ok && data.phone) {
+        if (action === "whatsapp") {
+          window.open(data.whatsapp_url, "_blank");
+        } else {
+          resultEl.innerHTML = `<a href="${data.tel_url}" class="text-decoration-none fw-bold" style="color: #0f172a;"><i class="bi bi-telephone-fill text-warning me-1"></i>${data.phone}</a>`;
+        }
+      } else {
+        resultEl.textContent = "Phone number not added yet.";
+      }
+    });
+  });
+</script>
 {% endblock %}

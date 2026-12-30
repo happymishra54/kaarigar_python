@@ -200,6 +200,7 @@
       <a href="{% url 'admin:app_workerprofile_changelist' %}" class="k-btn k-btn-primary">Verify Workers</a>
       <a href="{% url 'admin:app_booking_changelist' %}" class="k-btn k-btn-dark">Bookings</a>
       <a href="{% url 'admin:app_service_changelist' %}" class="k-btn k-btn-dark">Services</a>
+      <a href="{% url 'admin:app_leadenquiry_changelist' %}" class="k-btn k-btn-dark">Enquiries</a>
     </div>
   </div>
 
@@ -229,6 +230,13 @@
       <div class="k-kpi-sub">All-time requests</div>
     </div>
   </div>
+
+
+    <div class="k-kpi-card accent">
+      <div class="k-kpi-label">Total Enquiries</div>
+      <div class="k-kpi-value">{{ total_enquiries|default:0 }}</div>
+      <div class="k-kpi-sub">Call &amp; WhatsApp reveals</div>
+    </div>
 
   <!-- Tables -->
   <div class="k-grid-2">
@@ -307,6 +315,46 @@
         <div class="k-empty">No bookings yet.</div>
       {% endif %}
     </div>
+
+    <div class="k-panel" style="margin-top: 20px;">
+  <div class="k-panel-head">
+    <h2>Recent Lead Enquiries</h2>
+    <a href="{% url 'admin:app_leadenquiry_changelist' %}">View all →</a>
+  </div>
+  {% if recent_enquiries %}
+    <table class="k-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Kaarigar</th>
+          <th>Category</th>
+          <th>Action</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in recent_enquiries %}
+          <tr>
+            <td>{{ lead.customer.username|default:"Guest" }}</td>
+            <td><strong>{{ lead.worker.username }}</strong></td>
+            <td>{{ lead.category.name|default:"—" }}</td>
+            <td>
+              {% if lead.action == "whatsapp" %}
+                <span class="k-badge k-badge-done">WhatsApp</span>
+              {% else %}
+                <span class="k-badge k-badge-pending">Call</span>
+              {% endif %}
+            </td>
+            <td>{{ lead.created_at|date:"d M, H:i" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="k-empty">No enquiries recorded yet. Click Call Now or WhatsApp on a worker profile to test it.</div>
+  {% endif %}
+</div>
+
   </div>
 </div>
 {% endblock %}

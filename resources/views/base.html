@@ -399,10 +399,10 @@
             <div class="navbar-nav mx-auto gap-lg-1 mt-3 mt-lg-0">
                 <a class="nav-link" href="{% url 'home' %}#categories">Categories</a>
                 <a class="nav-link" href="{% url 'home' %}#services">Services</a>
-                <a class="nav-link" href="{% url 'home' %}#workers">Verified Workers</a>
+                <a class="nav-link" href="{% url 'workers_list' %}">Find Kaarigars</a>
             </div>
 
-            <div class="navbar-nav align-items-lg-center gap-2 mt-3 mt-lg-0">
+            <!-- <div class="navbar-nav align-items-lg-center gap-2 mt-3 mt-lg-0">
                 {% if user.is_authenticated %}
                     <a class="nav-link d-inline-flex align-items-center gap-1" href="{% url 'dashboard' %}">
                         <i class="bi bi-grid-1x2"></i> Dashboard
@@ -419,7 +419,15 @@
                         Join Kaarigar <i class="bi bi-arrow-right-short"></i>
                     </a>
                 {% endif %}
-            </div>
+            </div> -->
+            <div class="navbar-nav align-items-lg-center gap-2 mt-3 mt-lg-0">
+    <a class="btn btn-k-amber btn-sm px-3 py-2 fw-bold"
+       href="https://wa.me/918558008825?text=Hi%20Kaarigar%20team%2C%20I%20would%20like%20to%20list%20my%20profile."
+       target="_blank"
+       rel="noopener noreferrer">
+        <i class="bi bi-whatsapp me-1"></i> List Your Skills
+    </a>
+</div>
         </div>
     </div>
 </nav>
@@ -473,19 +481,19 @@
                     <li><a href="{% url 'home' %}"><i class="bi bi-arrow-right-short" aria-hidden="true"></i>Home</a></li>
                     <li><a href="{% url 'home' %}#categories"><i class="bi bi-arrow-right-short" aria-hidden="true"></i>Categories</a></li>
                     <li><a href="{% url 'home' %}#services"><i class="bi bi-arrow-right-short" aria-hidden="true"></i>Services</a></li>
-                    <li><a href="https://kaarigar.net/about"><i class="bi bi-arrow-right-short" aria-hidden="true"></i>About Us</a></li>
-                    <li><a href="https://kaarigar.net/contact"><i class="bi bi-arrow-right-short" aria-hidden="true"></i>Contact Us</a></li>
+                    <li><a href="{% url 'about' %}"><i class="bi bi-arrow-right-short" aria-hidden="true"></i>About Us</a></li>
+                    <li><a href="{% url 'contact' %}"><i class="bi bi-arrow-right-short" aria-hidden="true"></i>Contact Us</a></li>
                 </ul>
             </div>
 
             <div class="col-6 col-lg-3 col-md-6">
                 <h2 class="footer-heading">Popular Services</h2>
                 <ul class="footer-link-list">
-                    <li><a href="{% url 'home' %}?search=Electrician"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Electrician</a></li>
-                    <li><a href="{% url 'home' %}?search=Plumber"><i class="bi bi-wrench-adjustable" aria-hidden="true"></i>Plumber</a></li>
-                    <li><a href="{% url 'home' %}?search=Carpenter"><i class="bi bi-hammer" aria-hidden="true"></i>Carpenter</a></li>
-                    <li><a href="{% url 'home' %}?search=Painter"><i class="bi bi-paint-bucket" aria-hidden="true"></i>Painter</a></li>
-                    <li><a href="{% url 'home' %}?search=Cleaning"><i class="bi bi-stars" aria-hidden="true"></i>Cleaning</a></li>
+                    <li><a href="{% url 'workers_list' %}?search=Electrician"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Electrician</a></li>
+                    <li><a href="{% url 'workers_list' %}?search=Plumber"><i class="bi bi-wrench-adjustable" aria-hidden="true"></i>Plumber</a></li>
+                    <li><a href="{% url 'workers_list' %}?search=Carpenter"><i class="bi bi-hammer" aria-hidden="true"></i>Carpenter</a></li>
+                    <li><a href="{% url 'workers_list' %}?search=Painter"><i class="bi bi-paint-bucket" aria-hidden="true"></i>Painter</a></li>
+                    <li><a href="{% url 'workers_list' %}?search=Cleaning"><i class="bi bi-stars" aria-hidden="true"></i>Cleaning</a></li>
                 </ul>
             </div>
 
@@ -518,13 +526,15 @@
         <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pt-4">
             <span>&copy; {% now "Y" %} <strong class="text-white">Kaarigar</strong>. All rights reserved.</span>
             <nav class="footer-legal-links" aria-label="Legal">
-                <a href="https://kaarigar.net/privacy-policy"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Privacy Policy</a>
-                <a href="https://kaarigar.net/terms"><i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Terms &amp; Conditions</a>
-                {% if reverse_geocode_url %}
-                    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
-                {% endif %}
+                <a href="{% url 'privacy_policy' %}"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Privacy Policy</a>
+                <a href="{% url 'terms' %}"><i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Terms &amp; Conditions</a>
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
             </nav>
         </div>
+
+        <p class="text-center text-white-50 small mt-3 mb-0" style="font-size: 0.78rem; opacity: 0.85;">
+            Kaarigar is a local discovery directory connecting users with independent workers. Please confirm pricing, availability, and work quality directly before hiring.
+        </p>
     </div>
 </footer>
 

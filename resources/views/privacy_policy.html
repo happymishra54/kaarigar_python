@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+  .pp-hero {
+    background: linear-gradient(125deg, #0b1933 0%, #0f2447 60%, #1a3f7e 100%);
+    color: #fff;
+    padding: 3rem 0;
+  }
+  .pp-card {
+    background: #fff;
+    border: 1px solid var(--k-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--k-shadow-md);
+    padding: 2rem 2.25rem;
+  }
+  .pp-card h2 {
+    color: var(--k-navy);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 1.85rem;
+    margin-bottom: 0.6rem;
+    scroll-margin-top: 90px;
+  }
+  .pp-card h2:first-of-type {
+    margin-top: 0;
+  }
+  .pp-card p,
+  .pp-card li {
+    color: #475569;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .pp-toc-pill {
+    display: inline-block;
+    border: 1px solid var(--k-border);
+    background: #f8fafc;
+    color: var(--k-navy);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .pp-toc-pill:hover {
+    background: var(--k-navy);
+    color: #fbbf24;
+    border-color: var(--k-navy);
+  }
+  .pp-contact-box {
+    background: #f8fafc;
+    border: 1px solid var(--k-border);
+    border-radius: 1rem;
+    padding: 1.25rem 1.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pp-hero">
+  <div class="container">
+    <a href="{% url 'home' %}" class="text-white-50 text-decoration-none small d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+    <h1 class="h2 fw-bold mb-1">Privacy Policy</h1>
+    <p class="text-white-50 small mb-0">Last updated: December 2026 &bull; Applies to Kaarigar Discovery Directory</p>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="pp-card mx-auto" style="max-width: 860px;">
+    <!-- Quick Navigation -->
+    <div class="d-flex flex-wrap gap-2 pb-4 mb-4 border-bottom">
+      <a href="#who-we-are" class="pp-toc-pill">1. Who We Are</a>
+      <a href="#info-collect" class="pp-toc-pill">2. Data Collected</a>
+      <a href="#how-we-use" class="pp-toc-pill">3. How We Use It</a>
+      <a href="#sharing" class="pp-toc-pill">4. Data Sharing</a>
+      <a href="#retention" class="pp-toc-pill">5. Your Rights</a>
+      <a href="#disclaimer" class="pp-toc-pill">6. Disclaimer</a>
+      <a href="#contact" class="pp-toc-pill">7. Contact</a>
+    </div>
+
+    <h2 id="who-we-are">1. Who We Are</h2>
+    <p>
+      <strong>Kaarigar</strong> is a hyper-local discovery directory that helps users find and directly contact independent skilled workers (such as plumbers, electricians, carpenters, painters, and mechanics) nearby. Kaarigar acts solely as a discovery platform and does not directly employ the listed workers.
+    </p>
+
+    <h2 id="info-collect">2. Information We Collect</h2>
+    <ul>
+      <li><strong>For Visitors (Customers):</strong> You can browse and search Kaarigar without creating an account. If you click <em>"Use my location"</em> or <em>"Sort by nearest"</em>, your browser shares approximate latitude/longitude coordinates to calculate distance to nearby workers and optionally look up your city and state.</li>
+      <li><strong>Enquiry Logs:</strong> When you click <em>"Call Now"</em> or <em>"WhatsApp"</em> on a worker card, we log a basic enquiry record (worker, category, action type, timestamp, and optional coordinates) to measure local demand and improve the directory.</li>
+      <li><strong>For Listed Workers (Kaarigars):</strong> With your consent, we collect your name, work category, experience, general area/city, phone number, and optional profile photo. Any verification documents (such as ID proof) are stored in private storage and are <strong>never</strong> displayed publicly on the website.</li>
+    </ul>
+
+    <h2 id="how-we-use">3. How We Use Your Information</h2>
+    <ul>
+      <li>To display nearby skilled workers sorted by distance, category, and city.</li>
+      <li>To connect visitors directly with workers via phone call or WhatsApp.</li>
+      <li>To track enquiry counts so we can verify active demand and prevent spam or misuse.</li>
+      <li>To review and display a <em>"Verified"</em> badge on eligible worker profiles.</li>
+    </ul>
+
+    <h2 id="sharing">4. Data Sharing &amp; Third-Party Services</h2>
+    <p>
+      We do <strong>not</strong> sell your personal information. We only share data where needed to run the directory:
+    </p>
+    <ul>
+      <li><strong>OpenStreetMap Nominatim:</strong> Used for one-time reverse geocoding (converting coordinates into a city/state name) when you click <em>"Use my location"</em>.</li>
+      <li><strong>WhatsApp / Phone Dialer:</strong> Clicking these buttons opens your device’s phone or WhatsApp app directly to contact the worker.</li>
+    </ul>
+
+    <h2 id="retention">5. Your Choices, Corrections &amp; Removal Requests</h2>
+    <p>
+      In line with India’s Digital Personal Data Protection principles, you may request to update, correct, or remove your listing and personal details at any time:
+    </p>
+    <ul>
+      <li><strong>Location access:</strong> You can disable location permission anytime in your browser settings or simply type your city manually.</li>
+      <li><strong>Profile / Listing removal:</strong> Listed workers can message or email us using the contact details below, and we will remove their phone number and profile promptly.</li>
+    </ul>
+
+    <h2 id="disclaimer">6. Directory Disclaimer</h2>
+    <p>
+      All service arrangements, pricing, scheduling, and work quality agreements are made directly between the customer and the independent worker. Please confirm pricing and availability before hiring.
+    </p>
+
+    <h2 id="contact">7. Contact Us</h2>
+    <div class="pp-contact-box d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <p class="mb-1"><strong>Email:</strong> <a href="mailto:info@kaarigar.net" class="text-decoration-none">info@kaarigar.net</a></p>
+        <p class="mb-0"><strong>Phone:</strong> <a href="tel:+918558008825" class="text-decoration-none">+91 85580-08825</a></p>
+      </div>
+      <a
+        href="https://wa.me/918558008825?text=Hi%20Kaarigar%20team%2C%20I%20have%20a%20privacy%20or%20listing%20removal%20request."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-success btn-sm fw-bold px-3 py-2">
+        <i class="bi bi-whatsapp me-1"></i> Request Removal on WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

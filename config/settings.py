@@ -6,6 +6,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if not DEBUG:
@@ -24,6 +25,15 @@ if DEBUG:
     for local_host in ("127.0.0.1", "localhost"):
         if local_host not in ALLOWED_HOSTS:
             ALLOWED_HOSTS.append(local_host)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "https://kaarigar.net,https://www.kaarigar.net",
+    ).split(",")
+    if origin.strip()
+]
 
 DATABASE_ENGINE = os.environ.get("DJANGO_DB_ENGINE", "django.db.backends.sqlite3")
 DATABASE_NAME = os.environ.get("DJANGO_DB_NAME", str(BASE_DIR / "database" / "db.sqlite3"))
@@ -53,6 +63,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -90,6 +101,7 @@ GEOCODER_REVERSE_URL = os.environ.get(
 )
 
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "true").lower() == "true"
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -117,7 +129,6 @@ TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 
-
 STATIC_URL = "/static/"
 MEDIA_URL = "/media/"
 STATICFILES_DIRS = [
@@ -128,9 +139,18 @@ STATICFILES_DIRS = [
 STATIC_ROOT = BASE_DIR / "storage" / "static"
 MEDIA_ROOT = BASE_DIR / "storage" / "media"
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # sms provider settings
-SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "console")  # e.g. "msg91", "fast2sms", "twilio"
+SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "console")
 SMS_API_KEY = os.environ.get("SMS_API_KEY", "")
 SMS_SENDER_ID = os.environ.get("SMS_SENDER_ID", "KAARGR")

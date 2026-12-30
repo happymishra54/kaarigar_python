@@ -9,6 +9,7 @@ from django.utils.deconstruct import deconstructible
 from django.utils.text import slugify
 from django.contrib.auth.hashers import check_password, make_password
 from django.utils import timezone
+import math
 
 @deconstructible
 class PrivateDocumentStorage(FileSystemStorage):
@@ -190,3 +191,58 @@ class PhoneOTP(models.Model):
 
     def __str__(self):
         return f"OTP for {self.phone} ({'used' if self.is_used else 'active'})"
+    
+
+class LeadEnquiry(models.Model):
+    ACTION_CHOICES = [
+        ("call", "Call"),
+        ("whatsapp", "WhatsApp"),
+    ]
+
+    # Nullable so visitors can enquire without being forced to log in
+    customer = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="enquiries",
+    )
+    worker = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="received_enquiries",
+    )
+    category = models.ForeignKey(
+        "Category",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES, default="call")
+    user_lat = models.FloatField(null=True, blank=True)
+    user_lng = models.FloatField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Lead Enquiry"
+        verbose_name_plural = "Lead Enquiries"
+
+    def __str__(self):
+        caller = self.customer.username if self.customer else "Guest"
+        return f"{caller} -> {self.worker.username} ({self.action})"
+
+
+# Haversine formula to calculate distance between two lat/lng points in kilometers
+def haversine_km(lat1, lng1, lat2, lng2):
+    """Return distance in kilometers between two lat/lng points."""
+    r = 6371.0  # Earth's radius in km
+    phi1, phi2 = math.radians(float(lat1)), math.radians(float(lat2))
+    dphi = math.radians(float(lat2) - float(lat1))
+    dlambda = math.radians(float(lng2) - float(lng1))
+
+    a = (
+        math.sin(dphi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    )
+    return r * (2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)))

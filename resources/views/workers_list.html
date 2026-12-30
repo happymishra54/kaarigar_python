@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if search %}{{ search|title }}s{% else %}All Kaarigars{% endif %}
+  {% if city %} in {{ city }}{% endif %} | Kaarigar
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .wl-header {
+    background: linear-gradient(125deg, #0b1933 0%, #0f2447 55%, #1a3f7e 100%);
+    color: #fff;
+    padding: 2.5rem 0;
+  }
+  .wl-search-bar {
+    background: #fff;
+    border-radius: 1rem;
+    padding: 0.5rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  }
+  .wl-search-bar .form-control {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .wl-cat-pill {
+    border: 1px solid var(--k-border);
+    background: #fff;
+    color: var(--k-navy);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: all 0.18s ease;
+  }
+  .wl-cat-pill:hover,
+  .wl-cat-pill.active {
+    background: var(--k-navy);
+    color: #fbbf24;
+    border-color: var(--k-navy);
+  }
+  .worker-avatar {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="wl-header">
+  <div class="container">
+    <a href="{% url 'home' %}" class="text-white-50 text-decoration-none small d-inline-flex align-items-center gap-1 mb-3">
+      <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+      <div>
+        <h1 class="h2 fw-bold mb-1">
+          {% if search %}
+            Results for "<span class="text-warning">{{ search }}</span>"
+          {% else %}
+            All Verified Kaarigars
+          {% endif %}
+          {% if city %} in {{ city }}{% endif %}
+        </h1>
+        <p class="text-white-50 small mb-0">
+          Showing <strong>{{ total_results }}</strong> verified worker{{ total_results|pluralize }}
+          {% if location_active %} • Sorted by nearest first{% endif %}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="wl-detect-location"
+        class="btn btn-sm fw-bold px-3 py-2"
+        style="background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px;">
+        <i class="bi bi-crosshair me-1"></i>
+        <span class="wl-loc-label">{% if location_active %}Update location{% else %}Sort by nearest{% endif %}</span>
+      </button>
+    </div>
+
+    <!-- Inline Search Form -->
+    <form class="wl-search-bar" method="get" action="{% url 'workers_list' %}">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-5 d-flex align-items-center px-3">
+          <i class="bi bi-search text-secondary me-2"></i>
+          <input class="form-control" name="search" value="{{ search }}" placeholder="Plumber, electrician, carpenter...">
+        </div>
+        <div class="col-md-3 d-flex align-items-center px-3 border-start">
+          <i class="bi bi-geo-alt text-secondary me-2"></i>
+          <input id="wl-city" class="form-control" name="city" value="{{ city }}" placeholder="City">
+        </div>
+        <div class="col-md-2 d-flex align-items-center px-3 border-start">
+          <input id="wl-state" class="form-control" name="state" value="{{ state }}" placeholder="State">
+        </div>
+        {% if location_active %}
+          <input type="hidden" name="lat" value="{{ user_lat }}">
+          <input type="hidden" name="lng" value="{{ user_lng }}">
+        {% endif %}
+        <div class="col-md-2 d-grid">
+          <button class="btn btn-k-amber py-2 fw-bold" type="submit">Search</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="container py-5">
+  <!-- Quick Category Filter Pills -->
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+    <a href="{% url 'workers_list' %}{% if location_active %}?lat={{ user_lat }}&lng={{ user_lng }}{% endif %}"
+       class="wl-cat-pill {% if not search %}active{% endif %}">All</a>
+    {% for cat in categories %}
+      <a href="{% url 'workers_list' %}?search={{ cat.name|urlencode }}{% if city %}&city={{ city|urlencode }}{% endif %}{% if location_active %}&lat={{ user_lat }}&lng={{ user_lng }}{% endif %}"
+         class="wl-cat-pill {% if search|lower == cat.name|lower %}active{% endif %}">
+        {{ cat.name }}
+      </a>
+    {% endfor %}
+    {% if search or city or state or location_active %}
+      <a href="{% url 'workers_list' %}" class="small text-danger text-decoration-none ms-auto fw-semibold">
+        <i class="bi bi-x-circle me-1"></i> Clear all filters
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Worker Cards Grid -->
+  <div class="row g-4">
+    {% for profile in workers %}
+    <div class="col-md-6 col-lg-4">
+      <article class="market-card h-100 p-4 d-flex flex-column">
+        <div class="d-flex gap-3 align-items-center">
+          {% if profile.profile_image %}
+            <img class="worker-avatar" src="{{ profile.profile_image.url }}" alt="{{ profile.user.get_full_name|default:profile.user.username }}" loading="lazy">
+          {% else %}
+            <img class="worker-avatar" src="{% static 'images/workers/default-worker.jpg' %}" alt="{{ profile.user.get_full_name|default:profile.user.username }}" loading="lazy">
+          {% endif %}
+          <div class="flex-grow-1 min-w-0">
+            <h2 class="h6 fw-bold mb-1 text-truncate">
+              {{ profile.user.get_full_name|default:profile.user.username }}
+            </h2>
+            <span class="badge rounded-pill bg-success bg-opacity-10 text-success fw-semibold">
+              <i class="bi bi-patch-check-fill me-1"></i> Verified
+            </span>
+          </div>
+          {% if profile.distance_km is not None %}
+            <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-semibold px-2 py-1">
+              <i class="bi bi-geo-alt-fill me-1"></i>~{{ profile.distance_km }} km
+            </span>
+          {% endif %}
+        </div>
+
+        <p class="text-secondary small mt-3 mb-2 flex-grow-1">
+          {{ profile.bio|default:"Skilled local home-service professional."|truncatewords:20 }}
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center small text-secondary mb-3">
+          <span>
+            <i class="bi bi-geo-alt text-primary me-1"></i>
+            {{ profile.address|default:profile.city|default:"Local Area" }}{% if profile.city and profile.address %}, {{ profile.city }}{% endif %}
+          </span>
+          {% if profile.experience %}
+            <span class="fw-semibold text-dark">{{ profile.experience }}</span>
+          {% endif %}
+        </div>
+
+        <div class="pt-3 border-top">
+          <div class="d-flex gap-2 mb-2">
+            <button
+              type="button"
+              class="btn btn-sm fw-bold flex-grow-1 k-reveal-btn"
+              data-worker-id="{{ profile.pk }}"
+              data-action="call"
+              style="background: #f59e0b; color: #0f172a;">
+              <i class="bi bi-telephone-fill me-1"></i> Call Now
+            </button>
+            <button
+              type="button"
+              class="btn btn-success btn-sm fw-bold flex-grow-1 k-reveal-btn"
+              data-worker-id="{{ profile.pk }}"
+              data-action="whatsapp">
+              <i class="bi bi-whatsapp me-1"></i> WhatsApp
+            </button>
+          </div>
+
+          <div id="contact-{{ profile.pk }}" class="small fw-bold text-center mb-2" style="color: var(--k-navy); min-height: 18px;"></div>
+
+          <a class="btn btn-outline-secondary btn-sm w-100" href="{% url 'worker_detail' profile.pk %}">
+            View full profile
+          </a>
+        </div>
+      </article>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="alert alert-light border rounded-4 p-5 text-center">
+        <i class="bi bi-search fs-2 text-secondary d-block mb-2"></i>
+        <p class="fw-bold mb-1">No verified workers matched your search.</p>
+        <p class="text-secondary small mb-3">Try a different keyword or clear the city filter.</p>
+        <a href="{% url 'workers_list' %}" class="btn btn-k-primary btn-sm px-4">View all workers</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Geolocation sorting button on results page
+  const wlBtn = document.getElementById("wl-detect-location");
+  if (wlBtn) {
+    wlBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+      }
+      const label = wlBtn.querySelector(".wl-loc-label");
+      wlBtn.disabled = true;
+      if (label) label.textContent = "Locating...";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const params = new URLSearchParams(window.location.search);
+          params.set("lat", pos.coords.latitude.toFixed(6));
+          params.set("lng", pos.coords.longitude.toFixed(6));
+          window.location.search = params.toString();
+        },
+        () => {
+          wlBtn.disabled = false;
+          if (label) label.textContent = "Sort by nearest";
+          alert("Could not get your location. Please allow location permission and try again.");
+        },
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+      );
+    });
+  }
+
+  // Call Now & WhatsApp lead tracking
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    return match ? decodeURIComponent(match[2]) : "";
+  }
+
+  document.querySelectorAll(".k-reveal-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const workerId = btn.dataset.workerId;
+      const action = btn.dataset.action;
+      const resultEl = document.getElementById(`contact-${workerId}`);
+      const params = new URLSearchParams(window.location.search);
+
+      const res = await fetch(`/api/lead/reveal/${workerId}/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken"),
+        },
+        body: JSON.stringify({
+          action,
+          lat: params.get("lat") ? parseFloat(params.get("lat")) : null,
+          lng: params.get("lng") ? parseFloat(params.get("lng")) : null,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.ok && data.phone) {
+        if (action === "whatsapp") {
+          window.open(data.whatsapp_url, "_blank");
+        } else {
+          resultEl.innerHTML = `<a href="${data.tel_url}" class="text-decoration-none fw-bold" style="color: #0f172a;"><i class="bi bi-telephone-fill text-warning me-1"></i>${data.phone}</a>`;
+        }
+      } else {
+        resultEl.textContent = "Phone number not added yet.";
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from .models import Category
 from .models import Booking, PhoneOTP, Review, Service, WorkerProfile, User
-
+from .models import LeadEnquiry
 admin.site.site_header = "Kaarigar Admin"
 admin.site.site_title = "Kaarigar Admin Portal"
 admin.site.index_title = "Manage Platform, Workers & Bookings"
@@ -76,3 +76,11 @@ class ReviewAdmin(admin.ModelAdmin):
     list_display = ("booking", "rating", "created_at")
     list_filter = ("rating", "created_at")
     search_fields = ("comment", "booking__customer__username", "booking__worker__user__username")
+
+@admin.register(LeadEnquiry)
+class LeadEnquiryAdmin(admin.ModelAdmin):
+    list_display = ("worker", "customer", "category", "action", "created_at")
+    list_filter = ("action", "category", "created_at")
+    search_fields = ("worker__username", "worker__phone", "customer__username")
+    readonly_fields = ("created_at",)
+    ordering = ("-created_at",)

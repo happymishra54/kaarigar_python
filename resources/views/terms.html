@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Terms &amp; Conditions | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+  .tc-hero {
+    background: linear-gradient(125deg, #0b1933 0%, #0f2447 60%, #1a3f7e 100%);
+    color: #fff;
+    padding: 3rem 0;
+  }
+  .tc-card {
+    background: #fff;
+    border: 1px solid var(--k-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--k-shadow-md);
+    padding: 2rem 2.25rem;
+  }
+  .tc-card h2 {
+    color: var(--k-navy);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 1.85rem;
+    margin-bottom: 0.6rem;
+    scroll-margin-top: 90px;
+  }
+  .tc-card h2:first-of-type {
+    margin-top: 0;
+  }
+  .tc-card p,
+  .tc-card li {
+    color: #475569;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .tc-toc-pill {
+    display: inline-block;
+    border: 1px solid var(--k-border);
+    background: #f8fafc;
+    color: var(--k-navy);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .tc-toc-pill:hover {
+    background: var(--k-navy);
+    color: #fbbf24;
+    border-color: var(--k-navy);
+  }
+  .tc-note-box {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 0.9rem;
+    padding: 1rem 1.25rem;
+    color: #78350f;
+    font-size: 0.9rem;
+  }
+  .tc-contact-box {
+    background: #f8fafc;
+    border: 1px solid var(--k-border);
+    border-radius: 1rem;
+    padding: 1.25rem 1.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="tc-hero">
+  <div class="container">
+    <a href="{% url 'home' %}" class="text-white-50 text-decoration-none small d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+    <h1 class="h2 fw-bold mb-1">Terms &amp; Conditions</h1>
+    <p class="text-white-50 small mb-0">Last updated: December 2026 &bull; Applies to Kaarigar Discovery Directory</p>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="tc-card mx-auto" style="max-width: 860px;">
+    <!-- Quick Navigation -->
+    <div class="d-flex flex-wrap gap-2 pb-4 mb-4 border-bottom">
+      <a href="#platform-role" class="tc-toc-pill">1. Platform Role</a>
+      <a href="#for-visitors" class="tc-toc-pill">2. For Visitors</a>
+      <a href="#for-workers" class="tc-toc-pill">3. For Kaarigars</a>
+      <a href="#pricing-payments" class="tc-toc-pill">4. Pricing &amp; Payments</a>
+      <a href="#verification" class="tc-toc-pill">5. Verification Badge</a>
+      <a href="#prohibited" class="tc-toc-pill">6. Prohibited Use</a>
+      <a href="#liability" class="tc-toc-pill">7. Limitation of Liability</a>
+      <a href="#contact" class="tc-toc-pill">8. Contact</a>
+    </div>
+
+    <div class="tc-note-box mb-4">
+      <i class="bi bi-info-circle-fill me-1"></i>
+      By browsing Kaarigar or listing your profile as a worker, you agree to these terms. If you do not agree, please do not use the platform.
+    </div>
+
+    <h2 id="platform-role">1. Role of Kaarigar</h2>
+    <p>
+      <strong>Kaarigar</strong> is a hyper-local discovery directory designed to help visitors find and directly contact independent skilled professionals (such as plumbers, electricians, carpenters, painters, and mechanics) in their area. Kaarigar does not employ, supervise, or act as an agent for the listed workers.
+    </p>
+
+    <h2 id="for-visitors">2. Terms for Visitors (Customers)</h2>
+    <ul>
+      <li>You may browse, search, and contact listed workers directly via phone call or WhatsApp without creating an account.</li>
+      <li>You are solely responsible for confirming pricing, scope of work, timing, materials, and safety arrangements directly with the worker before hiring.</li>
+      <li>You agree not to scrape, copy, spam, or misuse worker contact details listed on Kaarigar.</li>
+    </ul>
+
+    <h2 id="for-workers">3. Terms for Listed Workers (Kaarigars)</h2>
+    <ul>
+      <li>By agreeing to be listed on Kaarigar, you confirm that your name, phone number, experience, work category, and service area are accurate and up to date.</li>
+      <li>You are responsible for delivering quality work, honoring agreed prices, and behaving professionally with customers who contact you through the directory.</li>
+      <li>You may ask us to edit or remove your listing at any time by messaging us on WhatsApp or sending an email.</li>
+    </ul>
+
+    <h2 id="pricing-payments">4. Pricing, Payments &amp; Disputes</h2>
+    <p>
+      Any starting prices shown on a worker profile or service listing are indicative only. Final quotes and payments are settled directly between the visitor and the worker off-platform. Kaarigar does not collect service payments, take commissions on jobs, or mediate payment disputes.
+    </p>
+
+    <h2 id="verification">5. "Verified" Badge &amp; Listings</h2>
+    <p>
+      A <em>"Verified"</em> badge indicates that Kaarigar has performed a basic review of the worker's profile or submitted details. It is <strong>not</strong> a guarantee of workmanship, licensing, insurance, or future conduct. We reserve the right to update, suspend, or remove any listing that receives repeated valid complaints or violates these terms.
+    </p>
+
+    <h2 id="prohibited">6. Prohibited Use</h2>
+    <ul>
+      <li>Posting false, misleading, or fraudulent profile information.</li>
+      <li>Harassing, abusing, or spamming visitors or listed workers.</li>
+      <li>Attempting to disrupt, reverse-engineer, or abuse the website or its enquiry tracking endpoints.</li>
+    </ul>
+
+    <h2 id="liability">7. Limitation of Liability</h2>
+    <p>
+      Kaarigar is provided on an <em>"as is"</em> basis. To the extent permitted by applicable law in India, Kaarigar shall not be liable for any direct, indirect, or incidental damages arising from interactions, agreements, property damage, delays, or work performed by independent workers discovered through the directory.
+    </p>
+
+    <h2 id="contact">8. Contact &amp; Updates</h2>
+    <p>
+      We may update these Terms &amp; Conditions from time to time as Kaarigar grows. Continued use of the website means you accept the updated terms.
+    </p>
+    <div class="tc-contact-box d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <p class="mb-1"><strong>Email:</strong> <a href="mailto:info@kaarigar.net" class="text-decoration-none">info@kaarigar.net</a></p>
+        <p class="mb-0"><strong>Phone:</strong> <a href="tel:+918558008825" class="text-decoration-none">+91 85580-08825</a></p>
+      </div>
+      <a
+        href="https://wa.me/918558008825?text=Hi%20Kaarigar%20team%2C%20I%20have%20a%20question%20about%20the%20Terms%20%26%20Conditions."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-success btn-sm fw-bold px-3 py-2">
+        <i class="bi bi-whatsapp me-1"></i> Ask on WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

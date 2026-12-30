@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Contact Us | Kaarigar{% endblock %}
+
+{% block extra_head %}
+<style>
+  .ct-hero {
+    background: radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.2), transparent 45%),
+                linear-gradient(125deg, #0b1933 0%, #0f2447 60%, #1a3f7e 100%);
+    color: #fff;
+    padding: 3.5rem 0;
+  }
+  .ct-card {
+    background: #fff;
+    border: 1px solid var(--k-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--k-shadow-md);
+    padding: 2rem;
+    height: 100%;
+  }
+  .ct-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.9rem;
+    background: #f8fafc;
+    border: 1px solid var(--k-border);
+  }
+  .ct-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .ct-form .form-control,
+  .ct-form .form-select {
+    border-radius: 0.7rem;
+    border: 1px solid #cbd5e1;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.95rem;
+  }
+  .ct-form .form-control:focus,
+  .ct-form .form-select:focus {
+    border-color: var(--k-blue);
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="ct-hero">
+  <div class="container">
+    <a href="{% url 'home' %}" class="text-white-50 text-decoration-none small d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+    <h1 class="h2 fw-bold mb-1">Contact Us</h1>
+    <p class="text-white-50 small mb-0">Have a question, feedback, or want to list your skills on Kaarigar? Reach out directly.</p>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-4 align-items-stretch">
+    <!-- Left: Direct Contact Details -->
+    <div class="col-lg-5">
+      <div class="ct-card d-flex flex-column justify-content-between gap-4">
+        <div>
+          <p class="small fw-bold text-uppercase mb-1" style="color: var(--k-blue); letter-spacing: 0.08em;">Get in touch</p>
+          <h2 class="h4 fw-bold mb-2" style="color: var(--k-navy);">We're here to help</h2>
+          <p class="text-secondary small mb-4">
+            Whether you're a homeowner looking for a worker, a kaarigar who wants to get listed, or someone requesting a listing update, drop us a message.
+          </p>
+
+          <div class="d-grid gap-3">
+            <div class="ct-info-item">
+              <span class="ct-icon"><i class="bi bi-whatsapp text-success"></i></span>
+              <div>
+                <div class="small text-secondary fw-semibold">WhatsApp (Fastest)</div>
+                <a href="https://wa.me/918558008825?text=Hi%20Kaarigar%20team%2C%20I%20would%20like%20to%20get%20in%20touch."
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="fw-bold text-decoration-none"
+                   style="color: var(--k-navy);">
+                  +91 85580-08825
+                </a>
+              </div>
+            </div>
+
+            <div class="ct-info-item">
+              <span class="ct-icon"><i class="bi bi-telephone-fill"></i></span>
+              <div>
+                <div class="small text-secondary fw-semibold">Phone</div>
+                <a href="tel:+918558008825" class="fw-bold text-decoration-none" style="color: var(--k-navy);">
+                  +91 85580-08825
+                </a>
+              </div>
+            </div>
+
+            <div class="ct-info-item">
+              <span class="ct-icon"><i class="bi bi-envelope-fill"></i></span>
+              <div>
+                <div class="small text-secondary fw-semibold">Email</div>
+                <a href="mailto:info@kaarigar.net" class="fw-bold text-decoration-none" style="color: var(--k-navy);">
+                  info@kaarigar.net
+                </a>
+              </div>
+            </div>
+
+            <div class="ct-info-item">
+              <span class="ct-icon"><i class="bi bi-geo-alt-fill text-primary"></i></span>
+              <div>
+                <div class="small text-secondary fw-semibold">Service Area</div>
+                <div class="fw-bold" style="color: var(--k-navy);">Ludhiana, Punjab &amp; expanding across India</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a href="https://wa.me/918558008825?text=Hi%20Kaarigar%20team%2C%20I%20would%20like%20to%20list%20my%20kaarigar%20profile."
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-success fw-bold py-2 w-100">
+          <i class="bi bi-whatsapp me-1"></i> Chat with Us on WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Message Form -->
+    <div class="col-lg-7">
+      <div class="ct-card">
+        <p class="small fw-bold text-uppercase mb-1" style="color: var(--k-blue); letter-spacing: 0.08em;">Send a message</p>
+        <h2 class="h4 fw-bold mb-4" style="color: var(--k-navy);">How can we help you?</h2>
+
+        <form method="post" action="{% url 'contact' %}" class="ct-form">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="ct-name" class="form-label small fw-semibold text-dark">Your Name *</label>
+              <input id="ct-name" name="name" type="text" class="form-control" placeholder="e.g. Rahul Sharma" required>
+            </div>
+            <div class="col-md-6">
+              <label for="ct-phone" class="form-label small fw-semibold text-dark">Phone / WhatsApp</label>
+              <input id="ct-phone" name="phone" type="tel" class="form-control" placeholder="e.g. 98140-XXXXX">
+            </div>
+            <div class="col-12">
+              <label for="ct-topic" class="form-label small fw-semibold text-dark">Topic</label>
+              <select id="ct-topic" name="topic" class="form-select">
+                <option value="General Enquiry">General Enquiry</option>
+                <option value="List My Profile (Kaarigar)">I want to list my profile as a Kaarigar</option>
+                <option value="Update or Remove Listing">Update or remove my listing</option>
+                <option value="Report an Issue">Report an issue with a listing</option>
+                <option value="Partnership">Local shop / hardware partnership</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label for="ct-message" class="form-label small fw-semibold text-dark">Message *</label>
+              <textarea id="ct-message" name="message" rows="5" class="form-control" placeholder="Tell us how we can help..." required></textarea>
+            </div>
+            <div class="col-12 d-flex justify-content-end pt-2">
+              <button type="submit" class="btn btn-k-amber px-4 py-2 fw-bold">
+                Send Message <i class="bi bi-send-fill ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

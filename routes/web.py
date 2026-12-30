@@ -1,6 +1,5 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
-
 from app import views
 from django.contrib.auth.views import LogoutView
 
