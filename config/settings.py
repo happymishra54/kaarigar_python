@@ -1,5 +1,5 @@
 import dj_database_url
-
+import os 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if DATABASE_URL:
     database_config = dj_database_url.parse(
