@@ -11,6 +11,20 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if not DEBUG:
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+        SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "true").lower() == "true"
+        SESSION_COOKIE_SECURE = True
+        CSRF_COOKIE_SECURE = True
+        SESSION_COOKIE_HTTPONLY = True
+        SESSION_COOKIE_SAMESITE = "Lax"
+        SECURE_CONTENT_TYPE_NOSNIFF = True
+        X_FRAME_OPTIONS = "DENY"
+        SECURE_REFERRER_POLICY = "same-origin"
+        SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
+        SECURE_HSTS_INCLUDE_SUBDOMAINS = (
+            os.environ.get("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "false").lower() == "true"
+        )
+        SECURE_HSTS_PRELOAD = os.environ.get("DJANGO_SECURE_HSTS_PRELOAD", "false").lower() == "true"
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DEBUG is disabled.")
     SECRET_KEY = "local-development-key-change-before-deploying"
 
